@@ -253,10 +253,8 @@
   </main>
 
   <script>
-    // =========================================================================
-    // DADOS E LÓGICA PRINCIPAL (FUNCIONA OFFLINE MESMO SEM FIREBASE)
-    // =========================================================================
-    const STORAGE_KEY = "painel_financeiro_monarcas_2027_v3";
+    // Chave atualizada para v4 (ignora dados antigos/corrompidos do navegador)
+    const STORAGE_KEY = "painel_financeiro_monarcas_2027_v4";
     const MONTHS = ["2027-01","2027-02","2027-03","2027-04","2027-05","2027-06","2027-07","2027-08","2027-09"];
     const MONTH_LABELS = {
       "2027-01":"Jan/27","2027-02":"Fev/27","2027-03":"Mar/27",
@@ -328,7 +326,7 @@
     }
 
     function getCardsBreakdown(monthKey) {
-      const c = state.months[monthKey].cards;
+      const c = state.months[monthKey]?.cards || { itau: 0, mpGross: 0, mpReimb: 0, santander: 0, ceaPay: 0 };
       const ext = getExtraCardsForMonth(monthKey);
       const itau = (c.itau || 0) + ext.itau;
       const mp = Math.max(0, (c.mpGross || 0) - (c.mpReimb || 0)) + ext.mp;
@@ -337,9 +335,9 @@
       return { itau, mp, santander, ceaPay, total: itau + mp + santander + ceaPay };
     }
 
-    const getRent = (m) => m.fixed.filter(f => f.isRent).reduce((s, f) => s + (Number(f.amount) || 0), 0);
-    const getOtherFixed = (m) => m.fixed.filter(f => !f.isRent).reduce((s, f) => s + (Number(f.amount) || 0), 0);
-    const getObraTotal = (m) => (m.obra.ato || 0) + (m.obra.mrv || 0) + (m.obra.caixa || 0);
+    const getRent = (m) => (m.fixed || []).filter(f => f.isRent).reduce((s, f) => s + (Number(f.amount) || 0), 0);
+    const getOtherFixed = (m) => (m.fixed || []).filter(f => !f.isRent).reduce((s, f) => s + (Number(f.amount) || 0), 0);
+    const getObraTotal = (m) => (m.obra?.ato || 0) + (m.obra?.mrv || 0) + (m.obra?.caixa || 0);
     const getReservesMonth = (m) => (Number(m.reserves?.pico) || 0) + (Number(m.reserves?.balao) || 0);
 
     function saveState() {
@@ -458,8 +456,16 @@
     });
 
     function render() {
-      const mKey = state.selectedMonth;
+      const mKey = state.months && state.months[state.selectedMonth] ? state.selectedMonth : "2027-01";
+      state.selectedMonth = mKey;
       const m = state.months[mKey];
+      if (!m.paidCards) m.paidCards = { itau: false, mp: false, santander: false, ceaPay: false };
+      if (!m.reserves) m.reserves = { pico: 0, balao: 0 };
+      if (!m.vrLogs) m.vrLogs = [];
+      if (!m.fixed) m.fixed = [];
+      if (!m.income) m.income = { salary: 0, vr: 800, thirteenth: 0, extra: 0 };
+      if (!m.obra) m.obra = { ato: 0, mrv: 0, caixa: 0 };
+
       monthSelect.value = mKey;
       ceStartMonth.value = mKey;
       document.querySelectorAll(".currentMonthLabel").forEach(el => el.textContent = MONTH_LABELS[mKey]);
@@ -499,7 +505,7 @@
       // Overview Table
       document.getElementById("overviewTableBody").innerHTML = MONTHS.map(k => {
         const row = state.months[k];
-        const inc = (row.income.salary || 0) + (row.income.thirteenth || 0) + (row.income.extra || 0);
+        const inc = (row.income?.salary || 0) + (row.income?.thirteenth || 0) + (row.income?.extra || 0);
         const cb = getCardsBreakdown(k).total;
         const rRent = getRent(row);
         const rFix = getOtherFixed(row);
@@ -664,7 +670,7 @@
     render();
   </script>
 
-  <!-- Firebase isolado em módulo separado: NUNCA trava a interface -->
+  <!-- Firebase isolado em módulo separado -->
   <script type="module">
     const syncEl = document.getElementById("syncStatus");
     const setBadge = (txt, cls) => {
