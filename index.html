@@ -10,16 +10,15 @@
   <style>
     body { font-family: 'Inter', sans-serif; background-color: #0b1914; color: #ecfdf5; }
     .card { background-color: #12261e; border: 1px solid #234537; border-radius: 0.75rem; }
-    .card-soft { background-color: #163026; border: 1px solid #234537; border-radius: 0.5rem; }
     .tab-btn { border-bottom: 2px solid transparent; color: #86efac; opacity: 0.7; transition: all .15s; }
     .tab-btn:hover { opacity: 1; }
     .tab-btn.active { border-bottom-color: #10b981; color: #ecfdf5; opacity: 1; font-weight: 600; }
-    input, select {
+    input, select, textarea {
       background-color: #0f221b;
       border: 1px solid #2b5443;
       color: #ecfdf5;
     }
-    input:focus, select:focus { outline: none; border-color: #10b981; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #10b981; }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -32,10 +31,11 @@
         <p class="text-xs text-emerald-200/70">Parque dos Monarcas · Fluxo de Caixa, Cartões &amp; Reservas</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <span id="syncStatus" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+        <button id="syncStatus" type="button" title="Clique para configurar o Firebase"
+          class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 cursor-pointer transition">
           <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-          Local
-        </span>
+          Configurar Firebase
+        </button>
         <select id="monthSelect" class="text-xs sm:text-sm rounded-lg px-2.5 py-1.5 font-medium"></select>
         <button id="exportBtn" type="button" class="text-xs bg-[#163026] hover:bg-[#1e3f32] border border-[#2b5443] text-emerald-100 px-3 py-1.5 rounded-lg font-medium">Exportar JSON</button>
         <label class="text-xs bg-[#163026] hover:bg-[#1e3f32] border border-[#2b5443] text-emerald-100 px-3 py-1.5 rounded-lg font-medium cursor-pointer">
@@ -252,9 +252,35 @@
 
   </main>
 
+  <!-- Modal de Configuração do Firebase -->
+  <div id="firebaseModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="card max-w-lg w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-emerald-50">Conectar ao Firebase Firestore</h3>
+        <button id="closeFbModal" type="button" class="text-emerald-200/70 hover:text-emerald-50 text-sm">Fechar</button>
+      </div>
+      <p class="text-xs text-emerald-200/80 leading-relaxed">
+        Cole abaixo o objeto <strong>firebaseConfig</strong> do seu painel de estudos (em JSON ou JavaScript mesmo) para sincronizar este painel automaticamente na coleção <code class="text-emerald-300">financeiro_2027/monarcas</code>.
+      </p>
+      <textarea id="fbConfigInput" rows="7" placeholder='{
+  "apiKey": "...",
+  "authDomain": "...",
+  "projectId": "...",
+  "storageBucket": "...",
+  "messagingSenderId": "...",
+  "appId": "..."
+}' class="w-full text-xs font-mono rounded-lg p-3"></textarea>
+      <p id="fbModalMsg" class="text-xs text-amber-300 hidden"></p>
+      <div class="flex justify-end gap-2">
+        <button id="clearFbConfig" type="button" class="text-xs border border-[#2b5443] text-emerald-200 px-3 py-1.5 rounded-lg hover:bg-[#163026]">Desconectar</button>
+        <button id="saveFbConfig" type="button" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg font-medium">Salvar e Conectar</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // Chave atualizada para v4 (ignora dados antigos/corrompidos do navegador)
     const STORAGE_KEY = "painel_financeiro_monarcas_2027_v4";
+    const FB_STORAGE_KEY = "painel_monarcas_firebase_config";
     const MONTHS = ["2027-01","2027-02","2027-03","2027-04","2027-05","2027-06","2027-07","2027-08","2027-09"];
     const MONTH_LABELS = {
       "2027-01":"Jan/27","2027-02":"Fev/27","2027-03":"Mar/27",
@@ -356,7 +382,6 @@
       }
     };
 
-    // Populate selects
     const monthSelect = document.getElementById("monthSelect");
     const ceStartMonth = document.getElementById("ceStartMonth");
     MONTHS.forEach(m => {
@@ -369,12 +394,8 @@
       ceStartMonth.appendChild(o2);
     });
 
-    monthSelect.addEventListener("change", (e) => {
-      state.selectedMonth = e.target.value;
-      saveState();
-    });
+    monthSelect.addEventListener("change", (e) => { state.selectedMonth = e.target.value; saveState(); });
 
-    // Tabs
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -384,7 +405,6 @@
       });
     });
 
-    // VR Form
     document.getElementById("vrForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const desc = document.getElementById("vrDesc").value.trim();
@@ -395,7 +415,6 @@
       saveState();
     });
 
-    // Fixed Form
     document.getElementById("fixedForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const name = document.getElementById("fixedName").value.trim();
@@ -406,7 +425,6 @@
       saveState();
     });
 
-    // Card Expense Form
     document.getElementById("cardExpenseForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const card = document.getElementById("ceCard").value;
@@ -422,7 +440,6 @@
       saveState();
     });
 
-    // Reserves inputs
     document.getElementById("picoInput").addEventListener("change", (e) => {
       state.months[state.selectedMonth].reserves.pico = parseFloat(e.target.value) || 0;
       saveState();
@@ -432,7 +449,6 @@
       saveState();
     });
 
-    // Export / Import
     document.getElementById("exportBtn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -478,7 +494,6 @@
       const resMonth = getReservesMonth(m);
       const freeCash = totalIncome - (cards.total + rent + otherFixed + obraTotal + resMonth);
 
-      // KPIs
       document.getElementById("kpiGrid").innerHTML = `
         <div class="card p-4">
           <p class="text-xs text-emerald-200/70">Receita Líq. (${MONTH_LABELS[mKey]})</p>
@@ -502,7 +517,6 @@
         </div>
       `;
 
-      // Overview Table
       document.getElementById("overviewTableBody").innerHTML = MONTHS.map(k => {
         const row = state.months[k];
         const inc = (row.income?.salary || 0) + (row.income?.thirteenth || 0) + (row.income?.extra || 0);
@@ -529,7 +543,6 @@
         tr.addEventListener("click", () => { state.selectedMonth = tr.dataset.pickMonth; saveState(); });
       });
 
-      // Checklist
       document.getElementById("monthChecklist").innerHTML = [
         { key: "mp", label: "Mercado Pago (dia 04)", val: cards.mp },
         { key: "santander", label: "Santander (dia 08)", val: cards.santander },
@@ -548,7 +561,6 @@
         chk.addEventListener("change", (e) => { m.paidCards[e.target.dataset.cardChk] = e.target.checked; saveState(); });
       });
 
-      // Income
       document.getElementById("incomeInputs").innerHTML = [
         { key: "salary", label: "Salário Líquido" },
         { key: "vr", label: "Vale Refeição (VR)" },
@@ -564,7 +576,6 @@
         inp.addEventListener("change", (e) => { m.income[e.target.dataset.inc] = parseFloat(e.target.value) || 0; saveState(); });
       });
 
-      // VR Logs
       const vrSpent = m.vrLogs.reduce((s, x) => s + x.amount, 0);
       document.getElementById("vrBalanceBadge").textContent = `Saldo VR: ${fmt((m.income.vr || 0) - vrSpent)}`;
       document.getElementById("vrList").innerHTML = m.vrLogs.length === 0
@@ -582,7 +593,6 @@
         b.addEventListener("click", () => { m.vrLogs = m.vrLogs.filter(x => x.id !== b.dataset.delVr); saveState(); });
       });
 
-      // Card Expenses List
       const mIdx = MONTHS.indexOf(mKey);
       const activeExp = (state.cardExpenses || []).filter(exp => {
         const s = MONTHS.indexOf(exp.startMonth);
@@ -607,7 +617,6 @@
         b.addEventListener("click", () => { state.cardExpenses = state.cardExpenses.filter(x => x.id !== b.dataset.delCe); saveState(); });
       });
 
-      // Cards Table
       document.getElementById("cardsTableBody").innerHTML = MONTHS.map(k => {
         const b = getCardsBreakdown(k);
         return `
@@ -622,7 +631,6 @@
         `;
       }).join("");
 
-      // Fixed List
       document.getElementById("fixedTotalBadge").textContent = `Total: ${fmt(rent + otherFixed)}`;
       document.getElementById("fixedList").innerHTML = m.fixed.map(item => `
         <div class="py-2.5 flex items-center justify-between gap-2">
@@ -643,7 +651,6 @@
         b.addEventListener("click", () => { m.fixed = m.fixed.filter(x => x.id !== b.dataset.delFix); saveState(); });
       });
 
-      // Reserves & Obra
       const picoSum = MONTHS.reduce((s, k) => s + (Number(state.months[k].reserves?.pico) || 0), 0);
       const balaoSum = MONTHS.reduce((s, k) => s + (Number(state.months[k].reserves?.balao) || 0), 0);
       document.getElementById("picoInput").value = m.reserves?.pico || 0;
@@ -670,54 +677,101 @@
     render();
   </script>
 
-  <!-- Firebase isolado em módulo separado -->
+  <!-- Firebase com botão/modal clicável -->
   <script type="module">
+    const FB_KEY = "painel_monarcas_firebase_config";
     const syncEl = document.getElementById("syncStatus");
+    const modal = document.getElementById("firebaseModal");
+    const input = document.getElementById("fbConfigInput");
+    const msg = document.getElementById("fbModalMsg");
+
     const setBadge = (txt, cls) => {
-      syncEl.className = `inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border ${cls}`;
+      syncEl.className = `inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border cursor-pointer transition ${cls}`;
       syncEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-current"></span>${txt}`;
     };
 
-    const firebaseConfig = {
-      apiKey: "SEU_PROJECT_ID",
-      authDomain: "SEU_PROJETO.firebaseapp.com",
-      projectId: "SEU_PROJECT_ID",
-      storageBucket: "SEU_PROJETO.appspot.com",
-      messagingSenderId: "SEU_SENDER_ID",
-      appId: "SEU_APP_ID"
+    const parseConfig = (raw) => {
+      if (!raw) return null;
+      const cleaned = raw.trim()
+        .replace(/^const\s+firebaseConfig\s*=\s*/i, "")
+        .replace(/;\s*$/, "")
+        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+      return JSON.parse(cleaned);
     };
 
-    if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("SUA_")) {
-      setBadge("Configurar Firebase", "bg-amber-500/15 text-amber-300 border-amber-500/30");
-    } else {
+    let unsub = null;
+
+    async function connectFirebase(cfg) {
+      if (!cfg || !cfg.apiKey || cfg.apiKey.startsWith("SUA_")) {
+        setBadge("Configurar Firebase", "bg-amber-500/15 text-amber-300 border-amber-500/30 hover:bg-amber-500/25");
+        return false;
+      }
       try {
-        const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+        if (unsub) { unsub(); unsub = null; }
+        const { initializeApp, getApps } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
         const { getFirestore, doc, setDoc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
-        const app = initializeApp(firebaseConfig);
+        const app = getApps().length ? getApps()[0] : initializeApp(cfg);
         const db = getFirestore(app);
         const docRef = doc(db, "financeiro_2027", "monarcas");
 
         window.salvarNaNuvem = async (dados) => {
           try {
             await setDoc(docRef, { ...dados, atualizadoEm: new Date().toISOString() }, { merge: true });
-            setBadge("Sincronizado", "bg-emerald-500/15 text-emerald-300 border-emerald-500/30");
-          } catch (err) {
-            setBadge("Offline / Local", "bg-rose-500/15 text-rose-300 border-rose-500/30");
+            setBadge("Sincronizado", "bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25");
+          } catch {
+            setBadge("Offline / Local", "bg-rose-500/15 text-rose-300 border-rose-500/30 hover:bg-rose-500/25");
           }
         };
 
-        onSnapshot(docRef, (snap) => {
+        unsub = onSnapshot(docRef, (snap) => {
           if (snap.exists() && typeof window.carregarDadosDaNuvem === "function") {
             window.carregarDadosDaNuvem(snap.data());
           }
-          setBadge("Sincronizado", "bg-emerald-500/15 text-emerald-300 border-emerald-500/30");
+          setBadge("Sincronizado", "bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25");
         }, () => {
-          setBadge("Offline / Local", "bg-rose-500/15 text-rose-300 border-rose-500/30");
+          setBadge("Offline / Local", "bg-rose-500/15 text-rose-300 border-rose-500/30 hover:bg-rose-500/25");
         });
+        return true;
       } catch (e) {
-        setBadge("Offline / Local", "bg-rose-500/15 text-rose-300 border-rose-500/30");
+        setBadge("Offline / Local", "bg-rose-500/15 text-rose-300 border-rose-500/30 hover:bg-rose-500/25");
+        return false;
       }
     }
+
+    syncEl.addEventListener("click", () => {
+      msg.classList.add("hidden");
+      input.value = localStorage.getItem(FB_KEY) || "";
+      modal.classList.remove("hidden");
+    });
+    document.getElementById("closeFbModal").addEventListener("click", () => modal.classList.add("hidden"));
+    document.getElementById("clearFbConfig").addEventListener("click", () => {
+      localStorage.removeItem(FB_KEY);
+      window.salvarNaNuvem = null;
+      if (unsub) { unsub(); unsub = null; }
+      setBadge("Configurar Firebase", "bg-amber-500/15 text-amber-300 border-amber-500/30 hover:bg-amber-500/25");
+      modal.classList.add("hidden");
+    });
+    document.getElementById("saveFbConfig").addEventListener("click", async () => {
+      try {
+        const cfg = parseConfig(input.value);
+        localStorage.setItem(FB_KEY, JSON.stringify(cfg, null, 2));
+        const ok = await connectFirebase(cfg);
+        if (ok) {
+          modal.classList.add("hidden");
+        } else {
+          msg.textContent = "Não foi possível conectar. Verifique as chaves informadas.";
+          msg.classList.remove("hidden");
+        }
+      } catch {
+        msg.textContent = "Formato inválido. Cole o objeto firebaseConfig completo.";
+        msg.classList.remove("hidden");
+      }
+    });
+
+    try {
+      const saved = localStorage.getItem(FB_KEY);
+      if (saved) connectFirebase(JSON.parse(saved));
+    } catch {}
   </script>
 </body>
 </html>
