@@ -4,128 +4,71 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Painel Financeiro &amp; Obra — Parque dos Monarcas 2027</title>
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg-deep: #0b1914;
-      --bg-card: #12261e;
-      --bg-card-alt: #163026;
-      --border-subtle: #234537;
-      --text-main: #eef5f1;
-      --text-muted: #9cb8ab;
-      --accent: #10b981;
-      --accent-light: #34d399;
-      --amber: #f59e0b;
+    body { font-family: 'Inter', sans-serif; background-color: #0b1914; color: #ecfdf5; }
+    .card { background-color: #12261e; border: 1px solid #234537; border-radius: 0.75rem; }
+    .card-soft { background-color: #163026; border: 1px solid #234537; border-radius: 0.5rem; }
+    .tab-btn { border-bottom: 2px solid transparent; color: #86efac; opacity: 0.7; transition: all .15s; }
+    .tab-btn:hover { opacity: 1; }
+    .tab-btn.active { border-bottom-color: #10b981; color: #ecfdf5; opacity: 1; font-weight: 600; }
+    input, select {
+      background-color: #0f221b;
+      border: 1px solid #2b5443;
+      color: #ecfdf5;
     }
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: var(--bg-deep);
-      color: var(--text-main);
-    }
-    .card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 0.75rem;
-    }
-    .card-alt {
-      background-color: var(--bg-card-alt);
-      border: 1px solid var(--border-subtle);
-      border-radius: 0.75rem;
-    }
-    .input-dark {
-      background-color: #0d1f18;
-      border: 1px solid #234537;
-      color: #eef5f1;
-      border-radius: 0.5rem;
-    }
-    .input-dark:focus {
-      outline: none;
-      border-color: #34d399;
-      box-shadow: 0 0 0 1px #34d399;
-    }
-    .input-dark::placeholder {
-      color: #6b8f7f;
-    }
-    .tab-btn {
-      color: var(--text-muted);
-      border-bottom: 2px solid transparent;
-      transition: all 0.15s ease;
-    }
-    .tab-btn:hover {
-      color: var(--text-main);
-    }
-    .tab-btn.active {
-      color: var(--accent-light);
-      border-bottom-color: var(--accent-light);
-      font-weight: 600;
-    }
-    /* Custom scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0b1914; }
-    ::-webkit-scrollbar-thumb { background: #234537; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #34d399; }
+    input:focus, select:focus { outline: none; border-color: #10b981; }
   </style>
 </head>
-<body class="min-h-screen antialiased pb-14">
+<body class="min-h-screen antialiased">
 
-  <!-- Toast notification (sem alert/confirm) -->
-  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-[#163026] text-[#eef5f1] border border-[#34d399]/50 text-xs sm:text-sm font-medium px-4 py-2.5 rounded-lg shadow-xl"></div>
-
-  <!-- Header fixo -->
-  <header class="sticky top-0 z-30 bg-[#0b1914]/95 backdrop-blur border-b border-[#234537]">
+  <!-- Header -->
+  <header class="bg-[#0d1e18] border-b border-[#234537] sticky top-0 z-20">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-[#eef5f1]">Painel Financeiro &amp; Obra 2027</h1>
-        <p class="text-xs text-[#9cb8ab]">Parque dos Monarcas · Fluxo de Caixa, Cartões &amp; Reservas</p>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-emerald-50">Painel Financeiro &amp; Obra 2027</h1>
+        <p class="text-xs text-emerald-200/70">Parque dos Monarcas · Fluxo de Caixa, Cartões &amp; Reservas</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-        <span id="syncStatus" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-[#12261e] text-[#f59e0b] border border-[#234537]">
-          <span class="w-2 h-2 rounded-full bg-[#f59e0b]"></span>
-          Configurar Firebase
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="syncStatus" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          Local
         </span>
-        <select id="monthSelect" class="input-dark text-xs sm:text-sm px-2.5 py-1.5 font-medium cursor-pointer"></select>
-        <button id="exportBtn" class="text-xs px-3 py-1.5 rounded-lg border border-[#234537] bg-[#12261e] hover:bg-[#163026] text-[#eef5f1] font-medium transition-colors">
-          Exportar JSON
-        </button>
-        <label class="text-xs px-3 py-1.5 rounded-lg border border-[#234537] bg-[#12261e] hover:bg-[#163026] text-[#eef5f1] font-medium cursor-pointer transition-colors">
+        <select id="monthSelect" class="text-xs sm:text-sm rounded-lg px-2.5 py-1.5 font-medium"></select>
+        <button id="exportBtn" type="button" class="text-xs bg-[#163026] hover:bg-[#1e3f32] border border-[#2b5443] text-emerald-100 px-3 py-1.5 rounded-lg font-medium">Exportar JSON</button>
+        <label class="text-xs bg-[#163026] hover:bg-[#1e3f32] border border-[#2b5443] text-emerald-100 px-3 py-1.5 rounded-lg font-medium cursor-pointer">
           Importar JSON
           <input id="importInput" type="file" accept="application/json" class="hidden" />
         </label>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <nav class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-5 sm:gap-7 overflow-x-auto text-sm">
-      <button class="tab-btn active py-2.5 whitespace-nowrap" data-tab="overview">Visão Geral</button>
-      <button class="tab-btn py-2.5 whitespace-nowrap" data-tab="income">Receitas &amp; VR</button>
-      <button class="tab-btn py-2.5 whitespace-nowrap" data-tab="cards">Cartões</button>
-      <button class="tab-btn py-2.5 whitespace-nowrap" data-tab="fixed">Fixas &amp; Aluguel</button>
-      <button class="tab-btn py-2.5 whitespace-nowrap" data-tab="reserves">Reservas &amp; Obra</button>
+    <nav class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-6 overflow-x-auto text-sm">
+      <button type="button" class="tab-btn active py-2.5 whitespace-nowrap" data-tab="overview">Visão Geral</button>
+      <button type="button" class="tab-btn py-2.5 whitespace-nowrap" data-tab="income">Receitas &amp; VR</button>
+      <button type="button" class="tab-btn py-2.5 whitespace-nowrap" data-tab="cards">Cartões</button>
+      <button type="button" class="tab-btn py-2.5 whitespace-nowrap" data-tab="fixed">Fixas &amp; Aluguel</button>
+      <button type="button" class="tab-btn py-2.5 whitespace-nowrap" data-tab="obra">Reservas &amp; Obra</button>
     </nav>
   </header>
 
-  <!-- Main Content -->
   <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-    <!-- ================= TAB: VISÃO GERAL ================= -->
+    <!-- VISÃO GERAL -->
     <section id="tab-overview" class="tab-panel space-y-6">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="kpiGrid"></div>
+      <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
       <div class="card p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-sm font-semibold text-[#eef5f1]">Projeção Consolidada Jan–Set 2027</h2>
-            <p class="text-xs text-[#9cb8ab]">Clique em qualquer mês para selecioná-lo · Sobra Livre já desconta as reservas do mês.</p>
-          </div>
+        <div class="mb-4">
+          <h2 class="text-sm font-semibold text-emerald-50">Projeção Consolidada Jan–Set 2027</h2>
+          <p class="text-xs text-emerald-200/70">Clique em qualquer mês para selecioná-lo · Sobra Livre já desconta as reservas do mês.</p>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs sm:text-sm text-left border-collapse">
             <thead>
-              <tr class="border-b border-[#234537] text-[#9cb8ab]">
+              <tr class="border-b border-[#234537] text-emerald-200/70">
                 <th class="py-2 pr-3 font-medium">Mês</th>
                 <th class="py-2 px-2 font-medium text-right">Receita Líq.</th>
                 <th class="py-2 px-2 font-medium text-right">Cartões Líq.</th>
@@ -136,240 +79,164 @@
                 <th class="py-2 pl-2 font-medium text-right">Sobra Livre</th>
               </tr>
             </thead>
-            <tbody id="overviewTableBody" class="divide-y divide-[#234537]/50"></tbody>
+            <tbody id="overviewTableBody" class="divide-y divide-[#1d3b2f]"></tbody>
           </table>
         </div>
       </div>
 
       <div class="grid md:grid-cols-2 gap-4">
         <div class="card p-5">
-          <h3 class="text-sm font-semibold text-[#eef5f1] mb-3">Checklist Rápido de Pagamentos (<span class="currentMonthLabel"></span>)</h3>
+          <h3 class="text-sm font-semibold text-emerald-50 mb-3">Checklist Rápido de Pagamentos (<span class="currentMonthLabel"></span>)</h3>
           <div id="monthChecklist" class="space-y-2 text-sm"></div>
         </div>
         <div class="card p-5">
-          <h3 class="text-sm font-semibold text-[#eef5f1] mb-3">Alertas &amp; Estratégia</h3>
-          <ul class="text-xs sm:text-sm text-[#9cb8ab] space-y-2.5 leading-relaxed">
-            <li>• <span class="text-[#f59e0b] font-semibold">Jan–Fev/2027 (Atenção):</span> Mesmo com o reembolso de <strong class="text-[#eef5f1]">R$ 191,60</strong> no Santander, os cartões somam R$ 2.053,12 (Jan) e R$ 1.490,16 (Fev). Evite novas parcelas nestes meses.</li>
-            <li>• <span class="text-[#34d399] font-semibold">Virada em Março/2027:</span> O Santander cai para R$ 415,32 e abre mais de <strong class="text-[#eef5f1]">R$ 800/mês</strong> de folga imediata no fluxo.</li>
-            <li>• <span class="text-[#eef5f1] font-semibold">Metas de Reserva:</span> Guarde <strong class="text-[#34d399]">R$ 200–300/mês</strong> para o pico da evolução de obra e <strong class="text-[#34d399]">~R$ 335/mês</strong> para o balão anual da MRV (R$ 4.000).</li>
+          <h3 class="text-sm font-semibold text-emerald-50 mb-2">Alertas &amp; Estratégia</h3>
+          <ul class="text-xs sm:text-sm text-emerald-100/80 space-y-2.5 leading-relaxed">
+            <li>• <strong class="text-amber-300">Jan–Fev/2027 (Atenção):</strong> Mesmo com o reembolso de <strong>R$ 191,60</strong> no Santander, os cartões somam R$ 2.053,12 (Jan) e R$ 1.490,16 (Fev). Evite novas parcelas nestes meses.</li>
+            <li>• <strong class="text-emerald-300">Virada em Março/2027:</strong> O Santander cai para R$ 415,32 e abre mais de <strong>R$ 800/mês</strong> de folga imediata no fluxo.</li>
+            <li>• <strong class="text-emerald-300">Metas de Reserva:</strong> Guarde <strong>R$ 200–300/mês</strong> para o pico da evolução de obra e <strong>~R$ 335/mês</strong> para o balão anual da MRV (R$ 4.000).</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- ================= TAB: RECEITAS & VR ================= -->
+    <!-- RECEITAS & VR -->
     <section id="tab-income" class="tab-panel hidden space-y-6">
       <div class="card p-5">
-        <h2 class="text-sm font-semibold text-[#eef5f1] mb-4">Receitas de <span class="currentMonthLabel"></span></h2>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4" id="incomeInputs"></div>
+        <h2 class="text-sm font-semibold text-emerald-50 mb-4">Receitas de <span class="currentMonthLabel"></span></h2>
+        <div id="incomeInputs" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
-
       <div class="card p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h3 class="text-sm font-semibold text-[#eef5f1]">Controle do Vale Refeição (VR) — Mercado &amp; Alimentação</h3>
-            <p class="text-xs text-[#9cb8ab]">Lançamentos debitados do saldo mensal do VR (R$ 800,00 padrão).</p>
-          </div>
-          <span id="vrBalanceBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#163026] text-[#34d399] border border-[#234537]"></span>
+          <h3 class="text-sm font-semibold text-emerald-50">Controle do VR — Mercado &amp; Alimentação</h3>
+          <span id="vrBalanceBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"></span>
         </div>
         <form id="vrForm" class="flex flex-wrap gap-2 mb-4">
-          <input id="vrDesc" type="text" placeholder="Descrição (ex: Mercado, Almoço)" required class="input-dark flex-1 min-w-[180px] text-sm px-3 py-2" />
-          <input id="vrAmount" type="number" step="0.01" min="0.01" placeholder="Valor (R$)" required class="input-dark w-32 text-sm px-3 py-2" />
-          <button type="submit" class="text-sm bg-[#10b981] hover:bg-[#34d399] text-[#0b1914] font-semibold px-4 py-2 rounded-lg transition-colors">Lançar</button>
+          <input id="vrDesc" type="text" placeholder="Descrição (ex: Mercado, Almoço)" required class="flex-1 min-w-[180px] text-sm rounded-lg px-3 py-1.5" />
+          <input id="vrAmount" type="number" step="0.01" placeholder="Valor (R$)" required class="w-32 text-sm rounded-lg px-3 py-1.5" />
+          <button type="submit" class="text-sm bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg font-medium">Lançar</button>
         </form>
-        <div id="vrList" class="divide-y divide-[#234537]/50 text-sm"></div>
+        <div id="vrList" class="divide-y divide-[#1d3b2f] text-sm"></div>
       </div>
     </section>
 
-    <!-- ================= TAB: CARTÕES ================= -->
+    <!-- CARTÕES -->
     <section id="tab-cards" class="tab-panel hidden space-y-6">
-      <!-- Formulário completo para lançar novas despesas -->
       <div class="card p-5">
-        <h2 class="text-sm font-semibold text-[#eef5f1] mb-1">Lançar Nova Despesa no Cartão</h2>
-        <p class="text-xs text-[#9cb8ab] mb-4">Escolha o cartão, o valor total e o número de parcelas (1x a 12x). As parcelas são distribuídas automaticamente nos meses seguintes.</p>
-        <form id="cardExpenseForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-          <div>
-            <label class="block text-[11px] font-medium text-[#9cb8ab] mb-1">Cartão</label>
-            <select id="ceCard" class="input-dark w-full text-sm px-2.5 py-2 cursor-pointer">
-              <option value="itau">Itaú (dia 10)</option>
-              <option value="mp">Mercado Pago (dia 04)</option>
-              <option value="santander">Santander (dia 08)</option>
-              <option value="ceaPay">C&amp;A Pay (dia 10)</option>
-            </select>
-          </div>
-          <div class="lg:col-span-2">
-            <label class="block text-[11px] font-medium text-[#9cb8ab] mb-1">Descrição</label>
-            <input id="ceDesc" type="text" placeholder="Ex: Farmácia, Tênis, Oficina..." required class="input-dark w-full text-sm px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-medium text-[#9cb8ab] mb-1">Valor Total (R$)</label>
-            <input id="ceTotal" type="number" step="0.01" min="0.01" placeholder="0,00" required class="input-dark w-full text-sm px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-medium text-[#9cb8ab] mb-1">Parcelas</label>
-            <select id="ceInstallments" class="input-dark w-full text-sm px-2.5 py-2 cursor-pointer">
-              <option value="1">1x (à vista)</option>
-              <option value="2">2x</option>
-              <option value="3">3x</option>
-              <option value="4">4x</option>
-              <option value="5">5x</option>
-              <option value="6">6x</option>
-              <option value="7">7x</option>
-              <option value="8">8x</option>
-              <option value="9">9x</option>
-              <option value="10">10x</option>
-              <option value="11">11x</option>
-              <option value="12">12x</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-medium text-[#9cb8ab] mb-1">Mês Inicial</label>
-            <select id="ceStartMonth" class="input-dark w-full text-sm px-2.5 py-2 cursor-pointer"></select>
-          </div>
-          <div class="sm:col-span-2 lg:col-span-2">
-            <label class="block text-[11px] font-medium text-[#9cb8ab] mb-1">Reembolso Total Opcional (R$)</label>
-            <input id="ceReimb" type="number" step="0.01" min="0" value="0" placeholder="0,00" class="input-dark w-full text-sm px-3 py-2" />
-          </div>
-          <div class="sm:col-span-2 lg:col-span-4 flex items-end justify-end">
-            <button type="submit" class="w-full sm:w-auto text-sm bg-[#10b981] hover:bg-[#34d399] text-[#0b1914] font-semibold px-5 py-2 rounded-lg transition-colors">
-              Lançar no Cartão
-            </button>
+        <h2 class="text-sm font-semibold text-emerald-50 mb-1">Lançar Nova Despesa no Cartão</h2>
+        <p class="text-xs text-emerald-200/70 mb-4">Compras parceladas são distribuídas automaticamente nos meses seguintes.</p>
+        <form id="cardExpenseForm" class="grid sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+          <select id="ceCard" class="text-sm rounded-lg px-3 py-1.5">
+            <option value="itau">Itaú (dia 10)</option>
+            <option value="mp">Mercado Pago (dia 04)</option>
+            <option value="santander">Santander (dia 08)</option>
+            <option value="ceaPay">C&amp;A Pay (dia 10)</option>
+          </select>
+          <input id="ceDesc" type="text" placeholder="Descrição" required class="lg:col-span-2 text-sm rounded-lg px-3 py-1.5" />
+          <input id="ceTotal" type="number" step="0.01" placeholder="Valor Total (R$)" required class="text-sm rounded-lg px-3 py-1.5" />
+          <select id="ceInstallments" class="text-sm rounded-lg px-3 py-1.5">
+            <option value="1">1x (à vista)</option>
+            <option value="2">2x</option><option value="3">3x</option><option value="4">4x</option>
+            <option value="5">5x</option><option value="6">6x</option><option value="7">7x</option>
+            <option value="8">8x</option><option value="9">9x</option><option value="10">10x</option>
+            <option value="11">11x</option><option value="12">12x</option>
+          </select>
+          <input id="ceReimb" type="number" step="0.01" placeholder="Reembolso/mês (opc.)" class="text-sm rounded-lg px-3 py-1.5" />
+          <div class="sm:col-span-2 lg:col-span-6 flex flex-wrap items-center justify-between gap-2 pt-1">
+            <label class="text-xs text-emerald-200/80 flex items-center gap-2">
+              Começar em:
+              <select id="ceStartMonth" class="text-xs rounded-lg px-2 py-1"></select>
+            </label>
+            <button type="submit" class="text-sm bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg font-medium">Adicionar Compra</button>
           </div>
         </form>
       </div>
 
-      <!-- Compras lançadas no mês -->
       <div class="card p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h3 class="text-sm font-semibold text-[#eef5f1]">Despesas Extras Lançadas em <span class="currentMonthLabel"></span></h3>
-            <p class="text-xs text-[#9cb8ab]">Ao remover uma compra parcelada, todas as parcelas dela são excluídas automaticamente.</p>
-          </div>
-          <span id="ceMonthTotalBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#163026] text-[#f59e0b] border border-[#234537]"></span>
-        </div>
-        <div id="cardExpensesList" class="divide-y divide-[#234537]/50 text-sm"></div>
+        <h3 class="text-sm font-semibold text-emerald-50 mb-3">Compras Lançadas em <span class="currentMonthLabel"></span></h3>
+        <div id="cardExpensesList" class="divide-y divide-[#1d3b2f] text-sm"></div>
       </div>
 
-      <!-- Tabela consolidada -->
       <div class="card p-5">
-        <h2 class="text-sm font-semibold text-[#eef5f1] mb-1">Faturas Consolidadas de Cartões (Jan–Set 2027)</h2>
-        <p class="text-xs text-[#9cb8ab] mb-4">Mercado Pago já desconta R$ 100/mês do irmão · Santander já desconta R$ 191,60 em Jan e Fev · Valores extras são somados automaticamente.</p>
+        <h3 class="text-sm font-semibold text-emerald-50 mb-3">Faturas Consolidadas Jan–Set 2027 (Líquido)</h3>
         <div class="overflow-x-auto">
           <table class="w-full text-xs sm:text-sm text-left border-collapse">
             <thead>
-              <tr class="border-b border-[#234537] text-[#9cb8ab]">
+              <tr class="border-b border-[#234537] text-emerald-200/70">
                 <th class="py-2 pr-3 font-medium">Mês</th>
-                <th class="py-2 px-2 font-medium text-right">Itaú (dia 10)</th>
-                <th class="py-2 px-2 font-medium text-right">MP Bruto</th>
-                <th class="py-2 px-2 font-medium text-right">Reemb. Irmão</th>
-                <th class="py-2 px-2 font-medium text-right">Santander (dia 08)</th>
-                <th class="py-2 px-2 font-medium text-right">C&amp;A Pay (dia 10)</th>
+                <th class="py-2 px-2 font-medium text-right">Itaú</th>
+                <th class="py-2 px-2 font-medium text-right">Mercado Pago</th>
+                <th class="py-2 px-2 font-medium text-right">Santander</th>
+                <th class="py-2 px-2 font-medium text-right">C&amp;A Pay</th>
                 <th class="py-2 pl-2 font-medium text-right">Total Líq.</th>
               </tr>
             </thead>
-            <tbody id="cardsTableBody" class="divide-y divide-[#234537]/50"></tbody>
+            <tbody id="cardsTableBody" class="divide-y divide-[#1d3b2f]"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- ================= TAB: FIXAS & ALUGUEL ================= -->
+    <!-- FIXAS & ALUGUEL -->
     <section id="tab-fixed" class="tab-panel hidden space-y-6">
-      <!-- Destaque Aluguel -->
-      <div class="card-alt p-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#34d399]">Moradia Atual (Separado)</span>
-          <h2 class="text-base font-bold text-[#eef5f1] mt-0.5">Aluguel — <span class="currentMonthLabel"></span></h2>
-          <p class="text-xs text-[#9cb8ab]">Acompanhamento isolado para visualizar o custo da dupla moradia.</p>
-        </div>
-        <div id="rentHighlightBox" class="flex items-center gap-4"></div>
-      </div>
-
-      <!-- Demais fixas -->
       <div class="card p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-sm font-semibold text-[#eef5f1]">Demais Despesas Fixas (<span class="currentMonthLabel"></span>)</h2>
-            <p class="text-xs text-[#9cb8ab]">Marque como paga, remova ou adicione novas contas fixas do mês.</p>
+            <h2 class="text-sm font-semibold text-emerald-50">Despesas Fixas &amp; Aluguel (<span class="currentMonthLabel"></span>)</h2>
+            <p class="text-xs text-emerald-200/70">Aluguel separado das demais despesas fixas.</p>
           </div>
-          <span id="fixedTotalBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#163026] text-[#eef5f1] border border-[#234537]"></span>
+          <span id="fixedTotalBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"></span>
         </div>
-        <div id="fixedList" class="divide-y divide-[#234537]/50 text-sm mb-4"></div>
+        <div id="fixedList" class="divide-y divide-[#1d3b2f] text-sm mb-4"></div>
         <form id="fixedForm" class="flex flex-wrap gap-2 pt-3 border-t border-[#234537]">
-          <input id="fixedName" type="text" placeholder="Nova despesa fixa (ex: Energia, Gás)" required class="input-dark flex-1 min-w-[200px] text-sm px-3 py-2" />
-          <input id="fixedVal" type="number" step="0.01" min="0.01" placeholder="Valor (R$)" required class="input-dark w-32 text-sm px-3 py-2" />
-          <button type="submit" class="text-sm bg-[#10b981] hover:bg-[#34d399] text-[#0b1914] font-semibold px-4 py-2 rounded-lg transition-colors">Adicionar</button>
+          <input id="fixedName" type="text" placeholder="Nova despesa fixa (ex: Energia, Academia)" required class="flex-1 min-w-[200px] text-sm rounded-lg px-3 py-1.5" />
+          <input id="fixedVal" type="number" step="0.01" placeholder="Valor (R$)" required class="w-32 text-sm rounded-lg px-3 py-1.5" />
+          <button type="submit" class="text-sm bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg font-medium">Adicionar</button>
         </form>
       </div>
     </section>
 
-    <!-- ================= TAB: RESERVAS & OBRA ================= -->
-    <section id="tab-reserves" class="tab-panel hidden space-y-6">
-      <!-- Cards de Progresso das 2 Reservas -->
+    <!-- RESERVAS & OBRA -->
+    <section id="tab-obra" class="tab-panel hidden space-y-6">
       <div class="grid md:grid-cols-2 gap-4">
-        <!-- Reserva Pico de Juros de Obra -->
         <div class="card p-5 space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#34d399]">Meta Sugerida: R$ 200–300/mês</span>
-              <h3 class="text-base font-bold text-[#eef5f1] mt-0.5">Reserva Pico de Juros de Obra</h3>
-              <p class="text-xs text-[#9cb8ab]">Meta acumulada Jan–Set: R$ 2.700,00 (R$ 300 × 9 meses)</p>
-            </div>
-            <span id="resJurosPct" class="text-xs font-bold text-[#34d399] bg-[#163026] px-2.5 py-1 rounded-full border border-[#234537]">0%</span>
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-emerald-50">Reserva: Pico de Juros de Obra</h2>
+            <span id="picoTotalBadge" class="text-xs font-semibold text-emerald-300"></span>
           </div>
-          <div class="w-full h-2.5 bg-[#0d1f18] rounded-full overflow-hidden border border-[#234537]">
-            <div id="resJurosBar" class="h-full bg-[#10b981] transition-all duration-300" style="width: 0%"></div>
+          <p class="text-xs text-emerald-200/70">Meta sugerida: R$ 200 a R$ 300/mês (acumulado Jan–Set/27).</p>
+          <div class="w-full h-2.5 rounded-full bg-[#0b1914] overflow-hidden border border-[#234537]">
+            <div id="picoBar" class="h-full bg-emerald-500 transition-all" style="width:0%"></div>
           </div>
-          <div class="flex items-center justify-between text-xs text-[#9cb8ab]">
-            <span>Acumulado: <strong id="resJurosTotal" class="text-[#eef5f1]">R$ 0,00</strong></span>
-            <span>No mês (<span class="currentMonthLabel"></span>): <strong id="resJurosMonth" class="text-[#34d399]">R$ 0,00</strong></span>
-          </div>
+          <label class="block text-xs text-emerald-200/80 pt-1">
+            Aporte em <span class="currentMonthLabel"></span> (R$):
+            <input id="picoInput" type="number" step="0.01" class="mt-1 w-full text-sm rounded-lg px-3 py-1.5" />
+          </label>
         </div>
 
-        <!-- Reserva Balões Anuais MRV -->
         <div class="card p-5 space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#f59e0b]">Meta: R$ 4.000/ano (~R$ 335/mês)</span>
-              <h3 class="text-base font-bold text-[#eef5f1] mt-0.5">Reserva Balões Anuais MRV</h3>
-              <p class="text-xs text-[#9cb8ab]">Meta anual para não depender do 13º salário</p>
-            </div>
-            <span id="resBalaoPct" class="text-xs font-bold text-[#f59e0b] bg-[#163026] px-2.5 py-1 rounded-full border border-[#234537]">0%</span>
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-emerald-50">Reserva: Balões Anuais MRV</h2>
+            <span id="balaoTotalBadge" class="text-xs font-semibold text-amber-300"></span>
           </div>
-          <div class="w-full h-2.5 bg-[#0d1f18] rounded-full overflow-hidden border border-[#234537]">
-            <div id="resBalaoBar" class="h-full bg-[#f59e0b] transition-all duration-300" style="width: 0%"></div>
+          <p class="text-xs text-emerald-200/70">Meta anual: R$ 4.000,00 (~R$ 335/mês).</p>
+          <div class="w-full h-2.5 rounded-full bg-[#0b1914] overflow-hidden border border-[#234537]">
+            <div id="balaoBar" class="h-full bg-amber-400 transition-all" style="width:0%"></div>
           </div>
-          <div class="flex items-center justify-between text-xs text-[#9cb8ab]">
-            <span>Acumulado: <strong id="resBalaoTotal" class="text-[#eef5f1]">R$ 0,00</strong></span>
-            <span>No mês (<span class="currentMonthLabel"></span>): <strong id="resBalaoMonth" class="text-[#f59e0b]">R$ 0,00</strong></span>
-          </div>
+          <label class="block text-xs text-emerald-200/80 pt-1">
+            Aporte em <span class="currentMonthLabel"></span> (R$):
+            <input id="balaoInput" type="number" step="0.01" class="mt-1 w-full text-sm rounded-lg px-3 py-1.5" />
+          </label>
         </div>
       </div>
 
-      <!-- Formulário de Aporte nas Reservas -->
       <div class="card p-5">
-        <h3 class="text-sm font-semibold text-[#eef5f1] mb-1">Lançar Aporte em <span class="currentMonthLabel"></span></h3>
-        <p class="text-xs text-[#9cb8ab] mb-4">Os valores guardados são descontados da Sobra Livre do mês e somados às barras de progresso acima.</p>
-        <form id="reserveForm" class="flex flex-wrap gap-3">
-          <select id="resType" class="input-dark text-sm px-3 py-2 cursor-pointer">
-            <option value="juros">Reserva Pico de Juros de Obra</option>
-            <option value="balao">Reserva Balões Anuais MRV</option>
-          </select>
-          <input id="resNote" type="text" placeholder="Observação (ex: CDB liquidez diária)" class="input-dark flex-1 min-w-[180px] text-sm px-3 py-2" />
-          <input id="resAmount" type="number" step="0.01" min="0.01" placeholder="Valor (R$)" required class="input-dark w-32 text-sm px-3 py-2" />
-          <button type="submit" class="text-sm bg-[#10b981] hover:bg-[#34d399] text-[#0b1914] font-semibold px-5 py-2 rounded-lg transition-colors">Guardar Valor</button>
-        </form>
-        <div id="reserveList" class="divide-y divide-[#234537]/50 text-sm mt-4"></div>
-      </div>
-
-      <!-- Estrutura & Cronograma de Obra -->
-      <div class="card p-5">
-        <h2 class="text-sm font-semibold text-[#eef5f1] mb-1">Parque dos Monarcas (MRV) — Estrutura da Compra</h2>
-        <p class="text-xs text-[#9cb8ab] mb-4">Valor: R$ 262.990,00 · Financiamento 80%: R$ 210.392,00 · FGTS: R$ 11.924,00 · Entrada Pró-Soluto: R$ 40.674,00</p>
+        <h3 class="text-sm font-semibold text-emerald-50 mb-1">Parque dos Monarcas (MRV) — Cronograma de Obra</h3>
+        <p class="text-xs text-emerald-200/70 mb-4">R$ 262.990 · Financiamento 80% (R$ 210.392) · FGTS R$ 11.924 · Pró-Soluto R$ 40.674</p>
         <div class="overflow-x-auto">
           <table class="w-full text-xs sm:text-sm text-left border-collapse">
             <thead>
-              <tr class="border-b border-[#234537] text-[#9cb8ab]">
+              <tr class="border-b border-[#234537] text-emerald-200/70">
                 <th class="py-2 pr-3 font-medium">Mês</th>
                 <th class="py-2 px-2 font-medium text-right">Ato Cartão</th>
                 <th class="py-2 px-2 font-medium text-right">Mensal MRV</th>
@@ -377,7 +244,7 @@
                 <th class="py-2 pl-2 font-medium text-right">Total Obra</th>
               </tr>
             </thead>
-            <tbody id="obraTableBody" class="divide-y divide-[#234537]/50"></tbody>
+            <tbody id="obraTableBody" class="divide-y divide-[#1d3b2f]"></tbody>
           </table>
         </div>
       </div>
@@ -385,65 +252,35 @@
 
   </main>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-
+  <script>
     // =========================================================================
-    // COLE AQUI EXATAMENTE O MESMO firebaseConfig DO SEU PAINEL DE ESTUDOS
+    // DADOS E LÓGICA PRINCIPAL (FUNCIONA OFFLINE MESMO SEM FIREBASE)
     // =========================================================================
-    const firebaseConfig = {
-      apiKey: "SUA_API_KEY",
-      authDomain: "SEU_PROJETO.firebaseapp.com",
-      projectId: "SEU_PROJECT_ID",
-      storageBucket: "SEU_PROJETO.appspot.com",
-      messagingSenderId: "SEU_SENDER_ID",
-      appId: "SEU_APP_ID"
-    };
-
-    const STORAGE_KEY = "painel_financeiro_monarcas_2027_dark_v1";
+    const STORAGE_KEY = "painel_financeiro_monarcas_2027_v3";
     const MONTHS = ["2027-01","2027-02","2027-03","2027-04","2027-05","2027-06","2027-07","2027-08","2027-09"];
     const MONTH_LABELS = {
       "2027-01":"Jan/27","2027-02":"Fev/27","2027-03":"Mar/27",
       "2027-04":"Abr/27","2027-05":"Mai/27","2027-06":"Jun/27",
       "2027-07":"Jul/27","2027-08":"Ago/27","2027-09":"Set/27"
     };
-    const CARD_LABELS = {
-      itau: "Itaú (dia 10)",
-      mp: "Mercado Pago (dia 04)",
-      santander: "Santander (dia 08)",
-      ceaPay: "C&A Pay (dia 10)"
-    };
-    const GOAL_JUROS = 2700; // R$ 300 x 9 meses
-    const GOAL_BALAO = 4000; // R$ 4.000/ano
 
     function buildDefaultState() {
-      const data = {
-        selectedMonth: "2027-01",
-        cardExpenses: [],
-        months: {}
-      };
-      const salary    = [4737.00, 5463.73, 5463.73, 5463.73, 5463.73, 5463.73, 5463.73, 5463.73, 5463.73];
+      const data = { selectedMonth: "2027-01", cardExpenses: [], months: {} };
       const itau      = [84.71, 84.71, 84.71, 84.71, 0, 0, 0, 0, 0];
       const mpGross   = [233.98, 233.98, 198.01, 119.68, 119.68, 119.68, 100.00, 100.00, 100.00];
       const mpReimb   = [100, 100, 100, 100, 100, 100, 100, 100, 100];
       const santander = [1796.44, 1233.48, 415.32, 280.32, 280.32, 100.00, 100.00, 0, 0];
       const ceaPay    = [37.99, 37.99, 37.99, 0, 0, 0, 0, 0, 0];
+      const salary    = [4737.00, 5463.73, 5463.73, 5463.73, 5463.73, 5463.73, 5463.73, 5463.73, 5463.73];
       const obraAto   = [0, 300, 300, 300, 300, 300, 300, 300, 300];
       const obraMrv   = [0, 713, 713, 713, 713, 713, 713, 713, 713];
       const obraCaixa = [0, 0, 255, 272, 289, 307, 327, 347, 367];
 
       MONTHS.forEach((m, i) => {
         data.months[m] = {
-          income: { salary: salary[i], vr: 800.00, thirteenth: 0, vacation: 0, extra: 0 },
+          income: { salary: salary[i], vr: 800, thirteenth: 0, extra: 0 },
           vrLogs: [],
-          cards: {
-            itau: itau[i],
-            mpGross: mpGross[i],
-            mpReimb: mpReimb[i],
-            santander: santander[i],
-            ceaPay: ceaPay[i]
-          },
+          cards: { itau: itau[i], mpGross: mpGross[i], mpReimb: mpReimb[i], santander: santander[i], ceaPay: ceaPay[i] },
           fixed: [
             { id: "aluguel", name: "Aluguel", amount: 840.00, paid: false, isRent: true },
             { id: "seguro", name: "Seguro do Carro (dia 10)", amount: 178.00, paid: false },
@@ -455,7 +292,7 @@
             { id: "prime", name: "Amazon Prime", amount: 19.90, paid: false }
           ],
           obra: { ato: obraAto[i], mrv: obraMrv[i], caixa: obraCaixa[i] },
-          reserves: [],
+          reserves: { pico: 0, balao: 0 },
           paidCards: { itau: false, mp: false, santander: false, ceaPay: false }
         };
       });
@@ -465,170 +302,75 @@
     let state = (() => {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return buildDefaultState();
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.cardExpenses)) parsed.cardExpenses = [];
-        return parsed;
-      } catch {
-        return buildDefaultState();
-      }
-    })();
-
-    // =========================================================================
-    // FIREBASE FIRESTORE (documento exclusivo: financeiro_2027/monarcas)
-    // =========================================================================
-    const syncStatusEl = document.getElementById("syncStatus");
-    let docRef = null;
-    const isFirebaseConfigured = Boolean(
-      firebaseConfig.apiKey &&
-      !firebaseConfig.apiKey.startsWith("SUA_") &&
-      firebaseConfig.projectId &&
-      !firebaseConfig.projectId.startsWith("SEU_")
-    );
-
-    function setSyncBadge(label, dotColor, textColor) {
-      if (!syncStatusEl) return;
-      syncStatusEl.style.color = textColor;
-      syncStatusEl.innerHTML = `<span class="w-2 h-2 rounded-full" style="background-color:${dotColor}"></span>${label}`;
-    }
-
-    if (isFirebaseConfigured) {
-      try {
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        // Documento separado do painel de estudos para evitar conflito
-        docRef = doc(db, "financeiro_2027", "monarcas");
-        setSyncBadge("Conectando...", "#f59e0b", "#f59e0b");
-
-        onSnapshot(
-          docRef,
-          (snapshot) => {
-            if (snapshot.exists()) {
-              const remote = snapshot.data();
-              if (remote && remote.months) {
-                state = {
-                  ...state,
-                  ...remote,
-                  cardExpenses: Array.isArray(remote.cardExpenses) ? remote.cardExpenses : []
-                };
-                try {
-                  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                } catch (e) {
-                  console.error(e);
-                }
-                render();
-              }
-            }
-            setSyncBadge("Sincronizado", "#34d399", "#34d399");
-          },
-          (err) => {
-            console.error("Erro onSnapshot Firebase:", err);
-            setSyncBadge("Offline / Local", "#f59e0b", "#f59e0b");
-          }
-        );
-      } catch (err) {
-        console.error("Erro ao inicializar Firebase:", err);
-        setSyncBadge("Offline / Local", "#f59e0b", "#f59e0b");
-      }
-    } else {
-      setSyncBadge("Configurar Firebase", "#f59e0b", "#f59e0b");
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 2300);
-    }
-
-    async function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.error(e);
-      }
-      render();
-
-      if (docRef) {
-        try {
-          await setDoc(
-            docRef,
-            {
-              ...state,
-              atualizadoEm: new Date().toISOString()
-            },
-            { merge: true }
-          );
-          setSyncBadge("Sincronizado", "#34d399", "#34d399");
-        } catch (err) {
-          console.error("Erro ao salvar no Firebase:", err);
-          setSyncBadge("Offline / Local", "#f59e0b", "#f59e0b");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.months && parsed.months["2027-01"]) return parsed;
         }
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.error(e);
-      }
-      render();
-    }
+      } catch (e) {}
+      return buildDefaultState();
+    })();
 
     const fmt = (v) => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-    function getExtraCardTotals(mKey, cardFilter = null) {
-      let gross = 0;
-      let reimb = 0;
+    function getExtraCardsForMonth(monthKey) {
+      const totals = { itau: 0, mp: 0, santander: 0, ceaPay: 0 };
+      const idx = MONTHS.indexOf(monthKey);
       (state.cardExpenses || []).forEach(exp => {
-        if (exp.month === mKey && (!cardFilter || exp.card === cardFilter)) {
-          gross += Number(exp.installmentAmount) || 0;
-          reimb += Number(exp.installmentReimb) || 0;
+        const startIdx = MONTHS.indexOf(exp.startMonth);
+        if (startIdx === -1) return;
+        const n = exp.installments || 1;
+        if (idx >= startIdx && idx < startIdx + n) {
+          const val = Math.max(0, (exp.total / n) - (exp.reimbPerMonth || 0));
+          totals[exp.card] = (totals[exp.card] || 0) + val;
         }
       });
-      return { gross, reimb, net: Math.max(0, gross - reimb) };
+      return totals;
     }
 
-    function getCardMonthValue(mKey, cardKey) {
-      const c = state.months[mKey].cards;
-      const extra = getExtraCardTotals(mKey, cardKey);
-      if (cardKey === "itau") return (c.itau || 0) + extra.net;
-      if (cardKey === "santander") return (c.santander || 0) + extra.net;
-      if (cardKey === "ceaPay") return (c.ceaPay || 0) + extra.net;
-      if (cardKey === "mp") return Math.max(0, (c.mpGross || 0) - (c.mpReimb || 0)) + extra.net;
-      return 0;
+    function getCardsBreakdown(monthKey) {
+      const c = state.months[monthKey].cards;
+      const ext = getExtraCardsForMonth(monthKey);
+      const itau = (c.itau || 0) + ext.itau;
+      const mp = Math.max(0, (c.mpGross || 0) - (c.mpReimb || 0)) + ext.mp;
+      const santander = (c.santander || 0) + ext.santander;
+      const ceaPay = (c.ceaPay || 0) + ext.ceaPay;
+      return { itau, mp, santander, ceaPay, total: itau + mp + santander + ceaPay };
     }
 
-    const getCardsNet = (mKey) =>
-      getCardMonthValue(mKey, "itau") +
-      getCardMonthValue(mKey, "mp") +
-      getCardMonthValue(mKey, "santander") +
-      getCardMonthValue(mKey, "ceaPay");
-
-    const getRentItem = (m) => m.fixed.find(f => f.isRent || f.name.toLowerCase().includes("aluguel"));
-    const getRent = (m) => { const r = getRentItem(m); return r ? Number(r.amount) || 0 : 0; };
-    const getOtherFixed = (m) => m.fixed.filter(f => !(f.isRent || f.name.toLowerCase().includes("aluguel"))).reduce((s, f) => s + (Number(f.amount) || 0), 0);
+    const getRent = (m) => m.fixed.filter(f => f.isRent).reduce((s, f) => s + (Number(f.amount) || 0), 0);
+    const getOtherFixed = (m) => m.fixed.filter(f => !f.isRent).reduce((s, f) => s + (Number(f.amount) || 0), 0);
     const getObraTotal = (m) => (m.obra.ato || 0) + (m.obra.mrv || 0) + (m.obra.caixa || 0);
-    const getMonthReserves = (m, type = null) =>
-      (m.reserves || []).filter(r => !type || r.type === type).reduce((s, r) => s + (Number(r.amount) || 0), 0);
-    const getTotalReservesAll = (type) =>
-      MONTHS.reduce((s, k) => s + getMonthReserves(state.months[k], type), 0);
+    const getReservesMonth = (m) => (Number(m.reserves?.pico) || 0) + (Number(m.reserves?.balao) || 0);
 
-    // Populate Month Selectors
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      render();
+      if (typeof window.salvarNaNuvem === "function") {
+        window.salvarNaNuvem(state);
+      }
+    }
+
+    window.carregarDadosDaNuvem = function (remote) {
+      if (remote && remote.months) {
+        state = { ...state, ...remote };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        render();
+      }
+    };
+
+    // Populate selects
     const monthSelect = document.getElementById("monthSelect");
     const ceStartMonth = document.getElementById("ceStartMonth");
     MONTHS.forEach(m => {
-      const opt1 = document.createElement("option");
-      opt1.value = m;
-      opt1.textContent = MONTH_LABELS[m];
-      monthSelect.appendChild(opt1);
+      const o1 = document.createElement("option");
+      o1.value = m; o1.textContent = MONTH_LABELS[m];
+      monthSelect.appendChild(o1);
 
-      const opt2 = document.createElement("option");
-      opt2.value = m;
-      opt2.textContent = MONTH_LABELS[m];
-      ceStartMonth.appendChild(opt2);
+      const o2 = document.createElement("option");
+      o2.value = m; o2.textContent = MONTH_LABELS[m];
+      ceStartMonth.appendChild(o2);
     });
+
     monthSelect.addEventListener("change", (e) => {
       state.selectedMonth = e.target.value;
       saveState();
@@ -640,7 +382,7 @@
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
         btn.classList.add("active");
-        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove("hidden");
+        document.getElementById("tab-" + btn.dataset.tab).classList.remove("hidden");
       });
     });
 
@@ -653,7 +395,17 @@
       state.months[state.selectedMonth].vrLogs.push({ id: Date.now().toString(), desc, amount });
       e.target.reset();
       saveState();
-      showToast("Gasto lançado no VR!");
+    });
+
+    // Fixed Form
+    document.getElementById("fixedForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("fixedName").value.trim();
+      const amount = parseFloat(document.getElementById("fixedVal").value) || 0;
+      if (!name || amount <= 0) return;
+      state.months[state.selectedMonth].fixed.push({ id: Date.now().toString(), name, amount, paid: false, isRent: false });
+      e.target.reset();
+      saveState();
     });
 
     // Card Expense Form
@@ -663,70 +415,26 @@
       const desc = document.getElementById("ceDesc").value.trim();
       const total = parseFloat(document.getElementById("ceTotal").value) || 0;
       const installments = parseInt(document.getElementById("ceInstallments").value, 10) || 1;
+      const reimbPerMonth = parseFloat(document.getElementById("ceReimb").value) || 0;
       const startMonth = document.getElementById("ceStartMonth").value;
-      const totalReimb = parseFloat(document.getElementById("ceReimb").value) || 0;
-
       if (!desc || total <= 0) return;
-      const startIdx = MONTHS.indexOf(startMonth);
-      if (startIdx === -1) return;
-
-      const purchaseId = "cp_" + Date.now();
-      const instAmount = +(total / installments).toFixed(2);
-      const instReimb = +(totalReimb / installments).toFixed(2);
-
-      for (let i = 0; i < installments; i++) {
-        const targetIdx = startIdx + i;
-        if (targetIdx >= MONTHS.length) break;
-        state.cardExpenses.push({
-          id: `${purchaseId}_${i + 1}`,
-          purchaseId,
-          card,
-          desc,
-          totalAmount: total,
-          installmentAmount: instAmount,
-          installmentReimb: instReimb,
-          installmentNum: i + 1,
-          totalInstallments: installments,
-          month: MONTHS[targetIdx]
-        });
-      }
-
+      state.cardExpenses.push({ id: Date.now().toString(), card, desc, total, installments, reimbPerMonth, startMonth });
       e.target.reset();
-      document.getElementById("ceReimb").value = "0";
-      document.getElementById("ceStartMonth").value = state.selectedMonth;
+      ceStartMonth.value = state.selectedMonth;
       saveState();
-      showToast(`Lançado em ${CARD_LABELS[card]} (${installments}x de ${fmt(instAmount)})!`);
     });
 
-    // Fixed Form
-    document.getElementById("fixedForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("fixedName").value.trim();
-      const amount = parseFloat(document.getElementById("fixedVal").value) || 0;
-      if (!name || amount <= 0) return;
-      state.months[state.selectedMonth].fixed.push({ id: Date.now().toString(), name, amount, paid: false });
-      e.target.reset();
+    // Reserves inputs
+    document.getElementById("picoInput").addEventListener("change", (e) => {
+      state.months[state.selectedMonth].reserves.pico = parseFloat(e.target.value) || 0;
       saveState();
-      showToast("Despesa fixa adicionada!");
+    });
+    document.getElementById("balaoInput").addEventListener("change", (e) => {
+      state.months[state.selectedMonth].reserves.balao = parseFloat(e.target.value) || 0;
+      saveState();
     });
 
-    // Reserve Form
-    document.getElementById("reserveForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const type = document.getElementById("resType").value;
-      const note = document.getElementById("resNote").value.trim() || (type === "juros" ? "Aporte Juros de Obra" : "Aporte Balão MRV");
-      const amount = parseFloat(document.getElementById("resAmount").value) || 0;
-      if (amount <= 0) return;
-      if (!Array.isArray(state.months[state.selectedMonth].reserves)) {
-        state.months[state.selectedMonth].reserves = [];
-      }
-      state.months[state.selectedMonth].reserves.push({ id: Date.now().toString(), type, note, amount });
-      e.target.reset();
-      saveState();
-      showToast("Aporte guardado na reserva!");
-    });
-
-    // Export / Import JSON
+    // Export / Import
     document.getElementById("exportBtn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -735,9 +443,7 @@
       a.download = "painel-financeiro-monarcas-2027.json";
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Backup JSON exportado!");
     });
-
     document.getElementById("importInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -745,320 +451,267 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (parsed && parsed.months) {
-            state = parsed;
-            if (!Array.isArray(state.cardExpenses)) state.cardExpenses = [];
-            saveState();
-            showToast("Backup importado com sucesso!");
-          } else {
-            showToast("Arquivo JSON inválido.");
-          }
-        } catch {
-          showToast("Erro ao ler o arquivo JSON.");
-        }
+          if (parsed && parsed.months) { state = parsed; saveState(); }
+        } catch { alert("Arquivo JSON inválido."); }
       };
       reader.readAsText(file);
     });
 
     function render() {
-      monthSelect.value = state.selectedMonth;
-      ceStartMonth.value = state.selectedMonth;
       const mKey = state.selectedMonth;
       const m = state.months[mKey];
+      monthSelect.value = mKey;
+      ceStartMonth.value = mKey;
       document.querySelectorAll(".currentMonthLabel").forEach(el => el.textContent = MONTH_LABELS[mKey]);
 
-      const totalIncome = (m.income.salary || 0) + (m.income.thirteenth || 0) + (m.income.vacation || 0) + (m.income.extra || 0);
-      const cardsNet = getCardsNet(mKey);
+      const totalIncome = (m.income.salary || 0) + (m.income.thirteenth || 0) + (m.income.extra || 0);
+      const cards = getCardsBreakdown(mKey);
       const rent = getRent(m);
       const otherFixed = getOtherFixed(m);
       const obraTotal = getObraTotal(m);
-      const resTotalMonth = getMonthReserves(m);
-      const freeCash = totalIncome - (cardsNet + rent + otherFixed + obraTotal + resTotalMonth);
+      const resMonth = getReservesMonth(m);
+      const freeCash = totalIncome - (cards.total + rent + otherFixed + obraTotal + resMonth);
 
       // KPIs
       document.getElementById("kpiGrid").innerHTML = `
         <div class="card p-4">
-          <p class="text-xs text-[#9cb8ab]">Receita Líq. (${MONTH_LABELS[mKey]})</p>
-          <p class="text-xl font-bold text-[#eef5f1] mt-1">${fmt(totalIncome)}</p>
-          <p class="text-[11px] text-[#9cb8ab] mt-1">+ VR de ${fmt(m.income.vr)}</p>
+          <p class="text-xs text-emerald-200/70">Receita Líq. (${MONTH_LABELS[mKey]})</p>
+          <p class="text-xl font-bold text-emerald-50 mt-1">${fmt(totalIncome)}</p>
+          <p class="text-[11px] text-emerald-300/70 mt-1">+ VR de ${fmt(m.income.vr)}</p>
         </div>
         <div class="card p-4">
-          <p class="text-xs text-[#9cb8ab]">Cartões Líq.</p>
-          <p class="text-xl font-bold text-[#eef5f1] mt-1">${fmt(cardsNet)}</p>
-          <p class="text-[11px] text-[#9cb8ab] mt-1">Itaú + MP + Sant. + C&amp;A</p>
+          <p class="text-xs text-emerald-200/70">Cartões (Líq.)</p>
+          <p class="text-xl font-bold text-emerald-50 mt-1">${fmt(cards.total)}</p>
+          <p class="text-[11px] text-emerald-200/60 mt-1">Itaú · MP · Santander · C&amp;A</p>
         </div>
         <div class="card p-4">
-          <p class="text-xs text-[#9cb8ab]">Aluguel + Fixas + Obra</p>
-          <p class="text-xl font-bold text-[#eef5f1] mt-1">${fmt(rent + otherFixed + obraTotal)}</p>
-          <p class="text-[11px] text-[#9cb8ab] mt-1">Aluguel: ${fmt(rent)} · Obra: ${fmt(obraTotal)}</p>
+          <p class="text-xs text-emerald-200/70">Aluguel + Fixas + Obra</p>
+          <p class="text-xl font-bold text-emerald-50 mt-1">${fmt(rent + otherFixed + obraTotal)}</p>
+          <p class="text-[11px] text-emerald-200/60 mt-1">Aluguel: ${fmt(rent)} · Obra: ${fmt(obraTotal)}</p>
         </div>
         <div class="card p-4">
-          <p class="text-xs text-[#9cb8ab]">Sobra Livre (após reservas)</p>
-          <p class="text-xl font-bold ${freeCash >= 0 ? 'text-[#34d399]' : 'text-[#f59e0b]'} mt-1">${fmt(freeCash)}</p>
-          <p class="text-[11px] text-[#9cb8ab] mt-1">Reservas do mês: ${fmt(resTotalMonth)}</p>
+          <p class="text-xs text-emerald-200/70">Sobra Livre</p>
+          <p class="text-xl font-bold ${freeCash >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-1">${fmt(freeCash)}</p>
+          <p class="text-[11px] text-emerald-200/60 mt-1">Reservas do mês: ${fmt(resMonth)}</p>
         </div>
       `;
 
       // Overview Table
       document.getElementById("overviewTableBody").innerHTML = MONTHS.map(k => {
         const row = state.months[k];
-        const inc = (row.income.salary || 0) + (row.income.thirteenth || 0) + (row.income.vacation || 0) + (row.income.extra || 0);
-        const cNet = getCardsNet(k);
+        const inc = (row.income.salary || 0) + (row.income.thirteenth || 0) + (row.income.extra || 0);
+        const cb = getCardsBreakdown(k).total;
         const rRent = getRent(row);
         const rFix = getOtherFixed(row);
         const rObra = getObraTotal(row);
-        const rRes = getMonthReserves(row);
-        const sobra = inc - (cNet + rRent + rFix + rObra + rRes);
+        const rRes = getReservesMonth(row);
+        const sobra = inc - (cb + rRent + rFix + rObra + rRes);
         return `
-          <tr data-select-month="${k}" class="cursor-pointer transition-colors hover:bg-[#163026] ${k === mKey ? 'bg-[#163026] font-semibold' : ''}">
-            <td class="py-2.5 pr-3 text-[#eef5f1]">${MONTH_LABELS[k]}</td>
-            <td class="py-2.5 px-2 text-right">${fmt(inc)}</td>
-            <td class="py-2.5 px-2 text-right">${fmt(cNet)}</td>
-            <td class="py-2.5 px-2 text-right">${fmt(rRent)}</td>
-            <td class="py-2.5 px-2 text-right">${fmt(rFix)}</td>
-            <td class="py-2.5 px-2 text-right">${fmt(rObra)}</td>
-            <td class="py-2.5 px-2 text-right text-[#f59e0b]">${fmt(rRes)}</td>
-            <td class="py-2.5 pl-2 text-right ${sobra >= 0 ? 'text-[#34d399]' : 'text-[#f59e0b]'}">${fmt(sobra)}</td>
+          <tr data-pick-month="${k}" class="cursor-pointer hover:bg-[#163026] ${k === mKey ? 'bg-[#1a3a2e] font-semibold' : ''}">
+            <td class="py-2 pr-3">${MONTH_LABELS[k]}</td>
+            <td class="py-2 px-2 text-right">${fmt(inc)}</td>
+            <td class="py-2 px-2 text-right">${fmt(cb)}</td>
+            <td class="py-2 px-2 text-right">${fmt(rRent)}</td>
+            <td class="py-2 px-2 text-right">${fmt(rFix)}</td>
+            <td class="py-2 px-2 text-right">${fmt(rObra)}</td>
+            <td class="py-2 px-2 text-right text-amber-300">${fmt(rRes)}</td>
+            <td class="py-2 pl-2 text-right ${sobra >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmt(sobra)}</td>
           </tr>
         `;
       }).join("");
-      document.querySelectorAll("[data-select-month]").forEach(tr => {
-        tr.addEventListener("click", () => {
-          state.selectedMonth = tr.dataset.selectMonth;
-          saveState();
-        });
+      document.querySelectorAll("[data-pick-month]").forEach(tr => {
+        tr.addEventListener("click", () => { state.selectedMonth = tr.dataset.pickMonth; saveState(); });
       });
 
       // Checklist
-      const rentObj = getRentItem(m);
-      document.getElementById("monthChecklist").innerHTML = `
-        <label class="flex items-center justify-between p-2.5 rounded-lg bg-[#0d1f18] border border-[#234537]/60 cursor-pointer hover:border-[#34d399]/50">
-          <span class="flex items-center gap-2.5"><input type="checkbox" ${rentObj && rentObj.paid ? 'checked' : ''} data-rent-check class="accent-[#10b981] w-4 h-4 rounded" /> <span class="${rentObj && rentObj.paid ? 'line-through text-[#9cb8ab]' : 'text-[#eef5f1]'}">Aluguel (Moradia atual)</span></span>
-          <span class="font-medium text-[#eef5f1]">${fmt(rent)}</span>
+      document.getElementById("monthChecklist").innerHTML = [
+        { key: "mp", label: "Mercado Pago (dia 04)", val: cards.mp },
+        { key: "santander", label: "Santander (dia 08)", val: cards.santander },
+        { key: "itau", label: "Itaú (dia 10)", val: cards.itau },
+        { key: "ceaPay", label: "C&A Pay (dia 10)", val: cards.ceaPay }
+      ].map(item => `
+        <label class="flex items-center justify-between p-2 rounded-lg hover:bg-[#163026] cursor-pointer">
+          <span class="flex items-center gap-2">
+            <input type="checkbox" ${m.paidCards[item.key] ? 'checked' : ''} data-card-chk="${item.key}" class="accent-emerald-500" />
+            <span class="${m.paidCards[item.key] ? 'line-through text-emerald-200/40' : ''}">${item.label}</span>
+          </span>
+          <span class="font-medium">${fmt(item.val)}</span>
         </label>
-        <label class="flex items-center justify-between p-2.5 rounded-lg bg-[#0d1f18] border border-[#234537]/60 cursor-pointer hover:border-[#34d399]/50">
-          <span class="flex items-center gap-2.5"><input type="checkbox" ${m.paidCards.mp ? 'checked' : ''} data-card-check="mp" class="accent-[#10b981] w-4 h-4 rounded" /> <span class="${m.paidCards.mp ? 'line-through text-[#9cb8ab]' : 'text-[#eef5f1]'}">Mercado Pago (dia 04)</span></span>
-          <span class="font-medium text-[#eef5f1]">${fmt(getCardMonthValue(mKey, "mp"))}</span>
-        </label>
-        <label class="flex items-center justify-between p-2.5 rounded-lg bg-[#0d1f18] border border-[#234537]/60 cursor-pointer hover:border-[#34d399]/50">
-          <span class="flex items-center gap-2.5"><input type="checkbox" ${m.paidCards.santander ? 'checked' : ''} data-card-check="santander" class="accent-[#10b981] w-4 h-4 rounded" /> <span class="${m.paidCards.santander ? 'line-through text-[#9cb8ab]' : 'text-[#eef5f1]'}">Santander (dia 08)</span></span>
-          <span class="font-medium text-[#eef5f1]">${fmt(getCardMonthValue(mKey, "santander"))}</span>
-        </label>
-        <label class="flex items-center justify-between p-2.5 rounded-lg bg-[#0d1f18] border border-[#234537]/60 cursor-pointer hover:border-[#34d399]/50">
-          <span class="flex items-center gap-2.5"><input type="checkbox" ${m.paidCards.itau ? 'checked' : ''} data-card-check="itau" class="accent-[#10b981] w-4 h-4 rounded" /> <span class="${m.paidCards.itau ? 'line-through text-[#9cb8ab]' : 'text-[#eef5f1]'}">Itaú (dia 10)</span></span>
-          <span class="font-medium text-[#eef5f1]">${fmt(getCardMonthValue(mKey, "itau"))}</span>
-        </label>
-        <label class="flex items-center justify-between p-2.5 rounded-lg bg-[#0d1f18] border border-[#234537]/60 cursor-pointer hover:border-[#34d399]/50">
-          <span class="flex items-center gap-2.5"><input type="checkbox" ${m.paidCards.ceaPay ? 'checked' : ''} data-card-check="ceaPay" class="accent-[#10b981] w-4 h-4 rounded" /> <span class="${m.paidCards.ceaPay ? 'line-through text-[#9cb8ab]' : 'text-[#eef5f1]'}">C&amp;A Pay (dia 10)</span></span>
-          <span class="font-medium text-[#eef5f1]">${fmt(getCardMonthValue(mKey, "ceaPay"))}</span>
-        </label>
-      `;
-      const rentChk = document.querySelector("[data-rent-check]");
-      if (rentChk && rentObj) {
-        rentChk.addEventListener("change", (e) => {
-          rentObj.paid = e.target.checked;
-          saveState();
-        });
-      }
-      document.querySelectorAll("[data-card-check]").forEach(chk => {
-        chk.addEventListener("change", (e) => {
-          m.paidCards[e.target.dataset.cardCheck] = e.target.checked;
-          saveState();
-        });
+      `).join("");
+      document.querySelectorAll("[data-card-chk]").forEach(chk => {
+        chk.addEventListener("change", (e) => { m.paidCards[e.target.dataset.cardChk] = e.target.checked; saveState(); });
       });
 
-      // Income Inputs
+      // Income
       document.getElementById("incomeInputs").innerHTML = [
         { key: "salary", label: "Salário Líquido" },
         { key: "vr", label: "Vale Refeição (VR)" },
-        { key: "thirteenth", label: "13º Salário" },
-        { key: "vacation", label: "Férias" },
+        { key: "thirteenth", label: "13º Salário / Férias" },
         { key: "extra", label: "Renda Extra" }
       ].map(f => `
         <div>
-          <label class="block text-xs text-[#9cb8ab] mb-1">${f.label}</label>
-          <input type="number" step="0.01" data-inc-key="${f.key}" value="${m.income[f.key] || 0}" class="input-dark w-full text-sm px-3 py-2" />
+          <label class="block text-xs text-emerald-200/70 mb-1">${f.label}</label>
+          <input type="number" step="0.01" data-inc="${f.key}" value="${m.income[f.key]}" class="w-full text-sm rounded-lg px-3 py-1.5" />
         </div>
       `).join("");
-      document.querySelectorAll("[data-inc-key]").forEach(inp => {
-        inp.addEventListener("change", (e) => {
-          m.income[e.target.dataset.incKey] = parseFloat(e.target.value) || 0;
-          saveState();
-        });
+      document.querySelectorAll("[data-inc]").forEach(inp => {
+        inp.addEventListener("change", (e) => { m.income[e.target.dataset.inc] = parseFloat(e.target.value) || 0; saveState(); });
       });
 
-      // VR List
+      // VR Logs
       const vrSpent = m.vrLogs.reduce((s, x) => s + x.amount, 0);
-      const vrRem = (m.income.vr || 0) - vrSpent;
-      document.getElementById("vrBalanceBadge").textContent = `Saldo VR: ${fmt(vrRem)}`;
+      document.getElementById("vrBalanceBadge").textContent = `Saldo VR: ${fmt((m.income.vr || 0) - vrSpent)}`;
       document.getElementById("vrList").innerHTML = m.vrLogs.length === 0
-        ? `<p class="py-3 text-xs text-[#9cb8ab]">Nenhum gasto lançado no VR em ${MONTH_LABELS[mKey]}.</p>`
+        ? `<p class="py-3 text-xs text-emerald-200/50">Nenhum gasto lançado no VR em ${MONTH_LABELS[mKey]}.</p>`
         : m.vrLogs.map(log => `
-          <div class="py-2.5 flex items-center justify-between">
-            <span class="text-[#eef5f1]">${log.desc}</span>
+          <div class="py-2 flex items-center justify-between">
+            <span>${log.desc}</span>
             <div class="flex items-center gap-3">
-              <span class="font-medium text-[#eef5f1]">${fmt(log.amount)}</span>
-              <button data-del-vr="${log.id}" class="text-xs text-[#f59e0b] hover:underline">Remover</button>
+              <span class="font-medium">${fmt(log.amount)}</span>
+              <button type="button" data-del-vr="${log.id}" class="text-xs text-rose-400 hover:underline">Remover</button>
             </div>
           </div>
         `).join("");
-      document.querySelectorAll("[data-del-vr]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          m.vrLogs = m.vrLogs.filter(x => x.id !== btn.dataset.delVr);
-          saveState();
-        });
+      document.querySelectorAll("[data-del-vr]").forEach(b => {
+        b.addEventListener("click", () => { m.vrLogs = m.vrLogs.filter(x => x.id !== b.dataset.delVr); saveState(); });
       });
 
       // Card Expenses List
-      const monthExps = (state.cardExpenses || []).filter(x => x.month === mKey);
-      const extraSum = monthExps.reduce((s, x) => s + Math.max(0, (x.installmentAmount || 0) - (x.installmentReimb || 0)), 0);
-      document.getElementById("ceMonthTotalBadge").textContent = `Extras no mês: ${fmt(extraSum)}`;
-      document.getElementById("cardExpensesList").innerHTML = monthExps.length === 0
-        ? `<p class="py-3 text-xs text-[#9cb8ab]">Nenhuma despesa extra lançada no cartão em ${MONTH_LABELS[mKey]}.</p>`
-        : monthExps.map(exp => `
-          <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="font-medium text-[#eef5f1]">${exp.desc}</span>
-              <span class="ml-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#163026] text-[#9cb8ab] border border-[#234537]">${CARD_LABELS[exp.card]}</span>
-              ${exp.totalInstallments > 1 ? `<span class="ml-1 text-[11px] text-[#34d399]">(${exp.installmentNum}/${exp.totalInstallments})</span>` : ''}
-            </div>
-            <div class="flex items-center gap-3">
-              <div class="text-right">
-                <span class="font-medium text-[#eef5f1]">${fmt(exp.installmentAmount)}</span>
-                ${exp.installmentReimb > 0 ? `<span class="block text-[10px] text-[#34d399]">− ${fmt(exp.installmentReimb)} reembolso</span>` : ''}
+      const mIdx = MONTHS.indexOf(mKey);
+      const activeExp = (state.cardExpenses || []).filter(exp => {
+        const s = MONTHS.indexOf(exp.startMonth);
+        return s !== -1 && mIdx >= s && mIdx < s + (exp.installments || 1);
+      });
+      document.getElementById("cardExpensesList").innerHTML = activeExp.length === 0
+        ? `<p class="py-2 text-xs text-emerald-200/50">Nenhuma compra extra lançada para ${MONTH_LABELS[mKey]}.</p>`
+        : activeExp.map(exp => {
+          const parc = Math.max(0, (exp.total / exp.installments) - (exp.reimbPerMonth || 0));
+          const curP = mIdx - MONTHS.indexOf(exp.startMonth) + 1;
+          return `
+            <div class="py-2 flex flex-wrap items-center justify-between gap-2">
+              <span><strong>${exp.desc}</strong> <span class="text-xs text-emerald-200/60">(${exp.card.toUpperCase()} · ${curP}/${exp.installments})</span></span>
+              <div class="flex items-center gap-3">
+                <span class="font-medium">${fmt(parc)}</span>
+                <button type="button" data-del-ce="${exp.id}" class="text-xs text-rose-400 hover:underline">Remover compra</button>
               </div>
-              <button data-del-purchase="${exp.purchaseId}" class="text-xs text-[#f59e0b] hover:underline">Remover${exp.totalInstallments > 1 ? ' todas' : ''}</button>
             </div>
-          </div>
-        `).join("");
-      document.querySelectorAll("[data-del-purchase]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const pId = btn.dataset.delPurchase;
-          state.cardExpenses = (state.cardExpenses || []).filter(x => x.purchaseId !== pId);
-          saveState();
-          showToast("Compra removida de todos os meses!");
-        });
+          `;
+        }).join("");
+      document.querySelectorAll("[data-del-ce]").forEach(b => {
+        b.addEventListener("click", () => { state.cardExpenses = state.cardExpenses.filter(x => x.id !== b.dataset.delCe); saveState(); });
       });
 
       // Cards Table
       document.getElementById("cardsTableBody").innerHTML = MONTHS.map(k => {
-        const c = state.months[k].cards;
-        const mpExtra = getExtraCardTotals(k, "mp");
-        const itauTotal = getCardMonthValue(k, "itau");
-        const santTotal = getCardMonthValue(k, "santander");
-        const ceaTotal = getCardMonthValue(k, "ceaPay");
-        const net = getCardsNet(k);
+        const b = getCardsBreakdown(k);
         return `
-          <tr class="${k === mKey ? 'bg-[#163026] font-semibold' : ''}">
-            <td class="py-2.5 pr-3 text-[#eef5f1]">${MONTH_LABELS[k]}</td>
-            <td class="py-2.5 px-2 text-right">${fmt(itauTotal)}</td>
-            <td class="py-2.5 px-2 text-right">${fmt((c.mpGross || 0) + mpExtra.gross)}</td>
-            <td class="py-2.5 px-2 text-right text-[#34d399]">− ${fmt((c.mpReimb || 0) + mpExtra.reimb)}</td>
-            <td class="py-2.5 px-2 text-right">${fmt(santTotal)}</td>
-            <td class="py-2.5 px-2 text-right">${fmt(ceaTotal)}</td>
-            <td class="py-2.5 pl-2 text-right font-semibold text-[#eef5f1]">${fmt(net)}</td>
+          <tr class="${k === mKey ? 'bg-[#1a3a2e] font-semibold' : ''}">
+            <td class="py-2 pr-3">${MONTH_LABELS[k]}</td>
+            <td class="py-2 px-2 text-right">${fmt(b.itau)}</td>
+            <td class="py-2 px-2 text-right">${fmt(b.mp)}</td>
+            <td class="py-2 px-2 text-right">${fmt(b.santander)}</td>
+            <td class="py-2 px-2 text-right">${fmt(b.ceaPay)}</td>
+            <td class="py-2 pl-2 text-right text-emerald-300">${fmt(b.total)}</td>
           </tr>
         `;
       }).join("");
 
-      // Rent Highlight Box (separado)
-      document.getElementById("rentHighlightBox").innerHTML = `
-        <span class="text-xl font-bold text-[#eef5f1]">${fmt(rent)}</span>
-        <label class="inline-flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-lg bg-[#0d1f18] border border-[#234537] cursor-pointer">
-          <input type="checkbox" ${rentObj && rentObj.paid ? 'checked' : ''} id="rentBoxChk" class="accent-[#10b981] w-4 h-4 rounded" />
-          <span class="${rentObj && rentObj.paid ? 'text-[#34d399]' : 'text-[#9cb8ab]'}">${rentObj && rentObj.paid ? 'Pago' : 'Marcar pago'}</span>
-        </label>
-      `;
-      if (rentObj) {
-        document.getElementById("rentBoxChk").addEventListener("change", (e) => {
-          rentObj.paid = e.target.checked;
-          saveState();
-        });
-      }
-
-      // Demais Fixas List
-      const otherList = m.fixed.filter(item => !(item.isRent || item.name.toLowerCase().includes("aluguel")));
-      document.getElementById("fixedTotalBadge").textContent = `Outras Fixas: ${fmt(otherFixed)}`;
-      document.getElementById("fixedList").innerHTML = otherList.map(item => `
+      // Fixed List
+      document.getElementById("fixedTotalBadge").textContent = `Total: ${fmt(rent + otherFixed)}`;
+      document.getElementById("fixedList").innerHTML = m.fixed.map(item => `
         <div class="py-2.5 flex items-center justify-between gap-2">
-          <label class="flex items-center gap-2.5 cursor-pointer">
-            <input type="checkbox" data-fix-chk="${item.id}" ${item.paid ? 'checked' : ''} class="accent-[#10b981] w-4 h-4 rounded" />
-            <span class="${item.paid ? 'line-through text-[#9cb8ab]' : 'text-[#eef5f1]'}">${item.name}</span>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" data-fix-chk="${item.id}" ${item.paid ? 'checked' : ''} class="accent-emerald-500" />
+            <span class="${item.paid ? 'line-through text-emerald-200/40' : ''}">${item.name}</span>
           </label>
           <div class="flex items-center gap-3">
-            <span class="font-medium text-[#eef5f1]">${fmt(item.amount)}</span>
-            <button data-del-fix="${item.id}" class="text-xs text-[#f59e0b] hover:underline">Remover</button>
+            <span class="font-medium">${fmt(item.amount)}</span>
+            ${item.isRent ? '' : `<button type="button" data-del-fix="${item.id}" class="text-xs text-rose-400 hover:underline">Remover</button>`}
           </div>
         </div>
       `).join("");
-      document.querySelectorAll("[data-fix-chk]").forEach(chk => {
-        chk.addEventListener("change", (e) => {
-          const target = m.fixed.find(x => x.id === e.target.dataset.fixChk);
-          if (target) target.paid = e.target.checked;
-          saveState();
-        });
+      document.querySelectorAll("[data-fix-chk]").forEach(c => {
+        c.addEventListener("change", (e) => { const t = m.fixed.find(x => x.id === e.target.dataset.fixChk); if (t) t.paid = e.target.checked; saveState(); });
       });
-      document.querySelectorAll("[data-del-fix]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          m.fixed = m.fixed.filter(x => x.id !== btn.dataset.delFix);
-          saveState();
-        });
+      document.querySelectorAll("[data-del-fix]").forEach(b => {
+        b.addEventListener("click", () => { m.fixed = m.fixed.filter(x => x.id !== b.dataset.delFix); saveState(); });
       });
 
-      // Reserves & Progress Bars
-      const totalJuros = getTotalReservesAll("juros");
-      const totalBalao = getTotalReservesAll("balao");
-      const pctJuros = Math.min(100, Math.round((totalJuros / GOAL_JUROS) * 100));
-      const pctBalao = Math.min(100, Math.round((totalBalao / GOAL_BALAO) * 100));
+      // Reserves & Obra
+      const picoSum = MONTHS.reduce((s, k) => s + (Number(state.months[k].reserves?.pico) || 0), 0);
+      const balaoSum = MONTHS.reduce((s, k) => s + (Number(state.months[k].reserves?.balao) || 0), 0);
+      document.getElementById("picoInput").value = m.reserves?.pico || 0;
+      document.getElementById("balaoInput").value = m.reserves?.balao || 0;
+      document.getElementById("picoTotalBadge").textContent = `${fmt(picoSum)} / R$ 2.700,00`;
+      document.getElementById("balaoTotalBadge").textContent = `${fmt(balaoSum)} / R$ 4.000,00`;
+      document.getElementById("picoBar").style.width = `${Math.min(100, (picoSum / 2700) * 100)}%`;
+      document.getElementById("balaoBar").style.width = `${Math.min(100, (balaoSum / 4000) * 100)}%`;
 
-      document.getElementById("resJurosTotal").textContent = fmt(totalJuros);
-      document.getElementById("resJurosMonth").textContent = fmt(getMonthReserves(m, "juros"));
-      document.getElementById("resJurosPct").textContent = `${pctJuros}%`;
-      document.getElementById("resJurosBar").style.width = `${pctJuros}%`;
-
-      document.getElementById("resBalaoTotal").textContent = fmt(totalBalao);
-      document.getElementById("resBalaoMonth").textContent = fmt(getMonthReserves(m, "balao"));
-      document.getElementById("resBalaoPct").textContent = `${pctBalao}%`;
-      document.getElementById("resBalaoBar").style.width = `${pctBalao}%`;
-
-      const resLogs = m.reserves || [];
-      document.getElementById("reserveList").innerHTML = resLogs.length === 0
-        ? `<p class="py-3 text-xs text-[#9cb8ab]">Nenhum aporte registrado em ${MONTH_LABELS[mKey]}.</p>`
-        : resLogs.map(r => `
-          <div class="py-2.5 flex items-center justify-between gap-2">
-            <div>
-              <span class="font-medium text-[#eef5f1]">${r.note}</span>
-              <span class="ml-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#163026] ${r.type === 'juros' ? 'text-[#34d399]' : 'text-[#f59e0b]'} border border-[#234537]">${r.type === 'juros' ? 'Juros de Obra' : 'Balão MRV'}</span>
-            </div>
-            <div class="flex items-center gap-3">
-              <span class="font-medium text-[#eef5f1]">${fmt(r.amount)}</span>
-              <button data-del-res="${r.id}" class="text-xs text-[#f59e0b] hover:underline">Remover</button>
-            </div>
-          </div>
-        `).join("");
-      document.querySelectorAll("[data-del-res]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          m.reserves = (m.reserves || []).filter(x => x.id !== btn.dataset.delRes);
-          saveState();
-        });
-      });
-
-      // Obra Table
       document.getElementById("obraTableBody").innerHTML = MONTHS.map(k => {
         const o = state.months[k].obra;
         return `
-          <tr class="${k === mKey ? 'bg-[#163026] font-semibold' : ''}">
-            <td class="py-2.5 pr-3 text-[#eef5f1]">${MONTH_LABELS[k]}</td>
-            <td class="py-2.5 px-2 text-right">${fmt(o.ato)}</td>
-            <td class="py-2.5 px-2 text-right">${fmt(o.mrv)}</td>
-            <td class="py-2.5 px-2 text-right">${fmt(o.caixa)}</td>
-            <td class="py-2.5 pl-2 text-right font-semibold text-[#eef5f1]">${fmt(o.ato + o.mrv + o.caixa)}</td>
+          <tr class="${k === mKey ? 'bg-[#1a3a2e] font-semibold' : ''}">
+            <td class="py-2 pr-3">${MONTH_LABELS[k]}</td>
+            <td class="py-2 px-2 text-right">${fmt(o.ato)}</td>
+            <td class="py-2 px-2 text-right">${fmt(o.mrv)}</td>
+            <td class="py-2 px-2 text-right">${fmt(o.caixa)}</td>
+            <td class="py-2 pl-2 text-right text-emerald-300">${fmt(o.ato + o.mrv + o.caixa)}</td>
           </tr>
         `;
       }).join("");
     }
 
     render();
+  </script>
+
+  <!-- Firebase isolado em módulo separado: NUNCA trava a interface -->
+  <script type="module">
+    const syncEl = document.getElementById("syncStatus");
+    const setBadge = (txt, cls) => {
+      syncEl.className = `inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border ${cls}`;
+      syncEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-current"></span>${txt}`;
+    };
+
+    const firebaseConfig = {
+      apiKey: "SUA_API_KEY",
+      authDomain: "SEU_PROJETO.firebaseapp.com",
+      projectId: "SEU_PROJECT_ID",
+      storageBucket: "SEU_PROJETO.appspot.com",
+      messagingSenderId: "SEU_SENDER_ID",
+      appId: "SEU_APP_ID"
+    };
+
+    if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("SUA_")) {
+      setBadge("Configurar Firebase", "bg-amber-500/15 text-amber-300 border-amber-500/30");
+    } else {
+      try {
+        const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+        const { getFirestore, doc, setDoc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const docRef = doc(db, "financeiro_2027", "monarcas");
+
+        window.salvarNaNuvem = async (dados) => {
+          try {
+            await setDoc(docRef, { ...dados, atualizadoEm: new Date().toISOString() }, { merge: true });
+            setBadge("Sincronizado", "bg-emerald-500/15 text-emerald-300 border-emerald-500/30");
+          } catch (err) {
+            setBadge("Offline / Local", "bg-rose-500/15 text-rose-300 border-rose-500/30");
+          }
+        };
+
+        onSnapshot(docRef, (snap) => {
+          if (snap.exists() && typeof window.carregarDadosDaNuvem === "function") {
+            window.carregarDadosDaNuvem(snap.data());
+          }
+          setBadge("Sincronizado", "bg-emerald-500/15 text-emerald-300 border-emerald-500/30");
+        }, () => {
+          setBadge("Offline / Local", "bg-rose-500/15 text-rose-300 border-rose-500/30");
+        });
+      } catch (e) {
+        setBadge("Offline / Local", "bg-rose-500/15 text-rose-300 border-rose-500/30");
+      }
+    }
   </script>
 </body>
 </html>
