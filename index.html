@@ -158,7 +158,13 @@
       </div>
 
       <div class="card p-5">
-        <h3 class="text-sm font-semibold text-emerald-50 mb-3">Compras Lançadas em <span class="currentMonthLabel"></span></h3>
+        <h3 class="text-sm font-semibold text-emerald-50 mb-1">Faturas Base Pré-Lançadas (<span class="currentMonthLabel"></span>)</h3>
+        <p class="text-xs text-emerald-200/70 mb-4">Estes são os valores que já vieram cadastrados. Você pode editar qualquer um diretamente.</p>
+        <div id="baseCardsInputs" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </div>
+
+      <div class="card p-5">
+        <h3 class="text-sm font-semibold text-emerald-50 mb-3">Compras Extras Lançadas em <span class="currentMonthLabel"></span></h3>
         <div id="cardExpensesList" class="divide-y divide-[#1d3b2f] text-sm"></div>
       </div>
 
@@ -459,6 +465,7 @@
       if (!m.fixed) m.fixed = [];
       if (!m.income) m.income = { salary: 0, vr: 800, thirteenth: 0, extra: 0 };
       if (!m.obra) m.obra = { ato: 0, mrv: 0, caixa: 0 };
+      if (!m.cards) m.cards = { itau: 0, mpGross: 0, mpReimb: 0, santander: 0, ceaPay: 0 };
 
       monthSelect.value = mKey;
       ceStartMonth.value = mKey;
@@ -569,6 +576,26 @@
         `).join("");
       document.querySelectorAll("[data-del-vr]").forEach(b => {
         b.addEventListener("click", () => { m.vrLogs = m.vrLogs.filter(x => x.id !== b.dataset.delVr); saveState(); });
+      });
+
+      const cBase = m.cards;
+      document.getElementById("baseCardsInputs").innerHTML = [
+        { key: "itau", label: "Itaú (R$)" },
+        { key: "mpGross", label: "MP Bruto (R$)" },
+        { key: "mpReimb", label: "MP Reembolso (R$)" },
+        { key: "santander", label: "Santander (R$)" },
+        { key: "ceaPay", label: "C&A Pay (R$)" }
+      ].map(f => `
+        <div>
+          <label class="block text-xs text-emerald-200/70 mb-1">${f.label}</label>
+          <input type="number" step="0.01" data-base-card="${f.key}" value="${cBase[f.key] || 0}" class="w-full text-sm rounded-lg px-3 py-1.5" />
+        </div>
+      `).join("");
+      document.querySelectorAll("[data-base-card]").forEach(inp => {
+        inp.addEventListener("change", (e) => {
+          m.cards[e.target.dataset.baseCard] = parseFloat(e.target.value) || 0;
+          saveState();
+        });
       });
 
       const mIdx = MONTHS.indexOf(mKey);
