@@ -83,9 +83,9 @@
         <p class="text-xs text-[#9cb8ab]">Parque dos Monarcas · Fluxo de Caixa, Cartões &amp; Reservas</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-        <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-[#12261e] text-[#34d399] border border-[#234537]">
-          <span class="w-2 h-2 rounded-full bg-[#34d399]"></span>
-          Salvo localmente
+        <span id="syncStatus" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-[#12261e] text-[#f59e0b] border border-[#234537]">
+          <span class="w-2 h-2 rounded-full bg-[#f59e0b]"></span>
+          Configurar Firebase
         </span>
         <select id="monthSelect" class="input-dark text-xs sm:text-sm px-2.5 py-1.5 font-medium cursor-pointer"></select>
         <button id="exportBtn" class="text-xs px-3 py-1.5 rounded-lg border border-[#234537] bg-[#12261e] hover:bg-[#163026] text-[#eef5f1] font-medium transition-colors">
@@ -385,7 +385,22 @@
 
   </main>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // =========================================================================
+    // COLE AQUI EXATAMENTE O MESMO firebaseConfig DO SEU PAINEL DE ESTUDOS
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "SUA_API_KEY",
+      authDomain: "SEU_PROJETO.firebaseapp.com",
+      projectId: "SEU_PROJECT_ID",
+      storageBucket: "SEU_PROJETO.appspot.com",
+      messagingSenderId: "SEU_SENDER_ID",
+      appId: "SEU_APP_ID"
+    };
+
     const STORAGE_KEY = "painel_financeiro_monarcas_2027_dark_v1";
     const MONTHS = ["2027-01","2027-02","2027-03","2027-04","2027-05","2027-06","2027-07","2027-08","2027-09"];
     const MONTH_LABELS = {
@@ -459,11 +474,97 @@
       }
     })();
 
+    // =========================================================================
+    // FIREBASE FIRESTORE (documento exclusivo: financeiro_2027/monarcas)
+    // =========================================================================
+    const syncStatusEl = document.getElementById("syncStatus");
+    let docRef = null;
+    const isFirebaseConfigured = Boolean(
+      firebaseConfig.apiKey &&
+      !firebaseConfig.apiKey.startsWith("SUA_") &&
+      firebaseConfig.projectId &&
+      !firebaseConfig.projectId.startsWith("SEU_")
+    );
+
+    function setSyncBadge(label, dotColor, textColor) {
+      if (!syncStatusEl) return;
+      syncStatusEl.style.color = textColor;
+      syncStatusEl.innerHTML = `<span class="w-2 h-2 rounded-full" style="background-color:${dotColor}"></span>${label}`;
+    }
+
+    if (isFirebaseConfigured) {
+      try {
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        // Documento separado do painel de estudos para evitar conflito
+        docRef = doc(db, "financeiro_2027", "monarcas");
+        setSyncBadge("Conectando...", "#f59e0b", "#f59e0b");
+
+        onSnapshot(
+          docRef,
+          (snapshot) => {
+            if (snapshot.exists()) {
+              const remote = snapshot.data();
+              if (remote && remote.months) {
+                state = {
+                  ...state,
+                  ...remote,
+                  cardExpenses: Array.isArray(remote.cardExpenses) ? remote.cardExpenses : []
+                };
+                try {
+                  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                  console.error(e);
+                }
+                render();
+              }
+            }
+            setSyncBadge("Sincronizado", "#34d399", "#34d399");
+          },
+          (err) => {
+            console.error("Erro onSnapshot Firebase:", err);
+            setSyncBadge("Offline / Local", "#f59e0b", "#f59e0b");
+          }
+        );
+      } catch (err) {
+        console.error("Erro ao inicializar Firebase:", err);
+        setSyncBadge("Offline / Local", "#f59e0b", "#f59e0b");
+      }
+    } else {
+      setSyncBadge("Configurar Firebase", "#f59e0b", "#f59e0b");
+    }
+
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.remove("hidden");
       setTimeout(() => t.classList.add("hidden"), 2300);
+    }
+
+    async function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error(e);
+      }
+      render();
+
+      if (docRef) {
+        try {
+          await setDoc(
+            docRef,
+            {
+              ...state,
+              atualizadoEm: new Date().toISOString()
+            },
+            { merge: true }
+          );
+          setSyncBadge("Sincronizado", "#34d399", "#34d399");
+        } catch (err) {
+          console.error("Erro ao salvar no Firebase:", err);
+          setSyncBadge("Offline / Local", "#f59e0b", "#f59e0b");
+        }
+      }
     }
 
     function saveState() {
