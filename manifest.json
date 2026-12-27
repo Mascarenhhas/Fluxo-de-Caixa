@@ -1,0 +1,19 @@
+{
+  "name": "Painel Financeiro 2027",
+  "short_name": "Financeiro 27",
+  "description": "Fluxo de Caixa, Lazer, Viagem e Poupança 2027",
+  "start_url": "/Fluxo-de-Caixa/",
+  "scope": "/Fluxo-de-Caixa/",
+  "display": "standalone",
+  "background_color": "#0b1914",
+  "theme_color": "#0d1e18",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2489/2489756.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
