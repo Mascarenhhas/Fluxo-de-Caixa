@@ -4,59 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Painel Financeiro 2027 — Vida Real &amp; Entrada</title>
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #0b1914;
-      color: #ecfdf5;
-    }
-    .card {
-      background-color: #12261e;
-      border: 1px solid #234537;
-      border-radius: 0.75rem;
-    }
-    .tab-btn {
-      border-bottom: 2px solid transparent;
-      color: #86efac;
-      opacity: 0.7;
-      transition: all 0.15s ease;
-    }
-    .tab-btn:hover {
-      opacity: 1;
-    }
-    .tab-btn.active {
-      border-bottom-color: #10b981;
-      color: #ecfdf5;
-      opacity: 1;
-      font-weight: 600;
-    }
+    body { font-family: 'Inter', sans-serif; background-color: #0b1914; color: #ecfdf5; }
+    .card { background-color: #12261e; border: 1px solid #234537; border-radius: 0.75rem; }
+    .tab-btn { border-bottom: 2px solid transparent; color: #86efac; opacity: 0.7; transition: all .15s; }
+    .tab-btn:hover { opacity: 1; }
+    .tab-btn.active { border-bottom-color: #10b981; color: #ecfdf5; opacity: 1; font-weight: 600; }
     input, select, textarea {
       background-color: #0f221b;
       border: 1px solid #2b5443;
       color: #ecfdf5;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: #10b981;
-    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #10b981; }
   </style>
 </head>
 <body class="min-h-screen antialiased">
-
-  <!-- Toast / Message Box (no alert()) -->
-  <div id="toastBox" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-lg text-xs font-medium shadow-lg border transition-all"></div>
 
   <!-- Header -->
   <header class="bg-[#0d1e18] border-b border-[#234537] sticky top-0 z-20">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-lg sm:text-xl font-bold tracking-tight text-emerald-50">Painel Financeiro 2027 — Vida Real &amp; Entrada</h1>
-        <p class="text-xs text-emerald-200/70">Fluxo de Caixa, Viagem &amp; Poupança · Vida Livre calculada automaticamente</p>
+        <p class="text-xs text-emerald-200/70">Vida Livre automática = Receitas − Despesas − Poupança · Sincronização Firebase</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <span id="syncStatus" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
@@ -70,15 +42,14 @@
           Sair
         </button>
         <select id="monthSelect" class="text-xs sm:text-sm rounded-lg px-2.5 py-1.5 font-medium"></select>
-        <button id="exportBtn" type="button" class="text-xs bg-[#163026] hover:bg-[#1e3f32] border border-[#2b5443] text-emerald-100 px-3 py-1.5 rounded-lg font-medium transition">Exportar JSON</button>
-        <label class="text-xs bg-[#163026] hover:bg-[#1e3f32] border border-[#2b5443] text-emerald-100 px-3 py-1.5 rounded-lg font-medium cursor-pointer transition">
+        <button id="exportBtn" type="button" class="text-xs bg-[#163026] hover:bg-[#1e3f32] border border-[#2b5443] text-emerald-100 px-3 py-1.5 rounded-lg font-medium">Exportar JSON</button>
+        <label class="text-xs bg-[#163026] hover:bg-[#1e3f32] border border-[#2b5443] text-emerald-100 px-3 py-1.5 rounded-lg font-medium cursor-pointer">
           Importar JSON
           <input id="importInput" type="file" accept="application/json" class="hidden" />
         </label>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
     <nav class="max-w-6xl mx-auto px-4 sm:px-6 flex gap-6 overflow-x-auto text-sm">
       <button type="button" class="tab-btn active py-2.5 whitespace-nowrap" data-tab="overview">Visão Geral</button>
       <button type="button" class="tab-btn py-2.5 whitespace-nowrap" data-tab="income">Receitas &amp; VR</button>
@@ -97,7 +68,7 @@
       <div class="card p-5">
         <div class="mb-4">
           <h2 class="text-sm font-semibold text-emerald-50">Projeção Equilibrada Jan–Dez 2027 (Sem Aperto)</h2>
-          <p class="text-xs text-emerald-200/70">Clique em qualquer mês para selecioná-lo · Vida Livre = Receitas Líquidas − (Cartões + Aluguel + Fixas) − (Entrada Imóvel + Viagem).</p>
+          <p class="text-xs text-emerald-200/70">Clique em qualquer mês para selecioná-lo · <strong>Vida Livre</strong> = Receita Líq. − Cartões − Aluguel/Fixas − Entrada Imóvel − Viagem.</p>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs sm:text-sm text-left border-collapse">
@@ -123,11 +94,11 @@
           <div id="monthChecklist" class="space-y-2 text-sm"></div>
         </div>
         <div class="card p-5">
-          <h3 class="text-sm font-semibold text-emerald-50 mb-2">Como funciona a Vida Livre automática</h3>
+          <h3 class="text-sm font-semibold text-emerald-50 mb-2">Como funciona a sua Vida Livre agora</h3>
           <ul class="text-xs sm:text-sm text-emerald-100/80 space-y-2.5 leading-relaxed">
-            <li>• <strong class="text-amber-300">Cálculo real:</strong> Toda vez que você lança uma compra no cartão, altera o salário ou muda a poupança, a <strong>Vida Livre</strong> se ajusta na hora.</li>
-            <li>• <strong class="text-sky-300">Viagem Interestadual:</strong> Separando <strong>R$ 300/mês</strong> (Mar–Dez), você fecha o ano com <strong>R$ 3.000</strong> carimbados para viajar sem mexer na entrada.</li>
-            <li>• <strong class="text-emerald-300">Poder real em Dez/2027:</strong> Somando poupança + 13º + rendimento CDI + FGTS, você acompanha seu poder total de entrada na aba de metas.</li>
+            <li>• <strong class="text-amber-300">Cálculo 100% automático:</strong> qualquer compra nova no cartão, despesa fixa ou alteração na poupança recalcula imediatamente o que sobra para viver no mês.</li>
+            <li>• <strong class="text-sky-300">Viagem Interestadual garantida:</strong> separando <strong>R$ 300/mês</strong> (Mar–Dez), você fecha 2027 com <strong>R$ 3.000,00</strong> carimbados para viajar sem mexer na entrada.</li>
+            <li>• <strong class="text-emerald-300">Entrada projetada em Dez/2027:</strong> somando aportes mensais + 13º + rendimento CDI + FGTS, seu poder de compra fecha em torno de <strong>R$ 42k–R$ 46k</strong>.</li>
           </ul>
         </div>
       </div>
@@ -147,7 +118,7 @@
         <form id="vrForm" class="flex flex-wrap gap-2 mb-4">
           <input id="vrDesc" type="text" placeholder="Descrição (ex: Mercado, Almoço)" required class="flex-1 min-w-[180px] text-sm rounded-lg px-3 py-1.5" />
           <input id="vrAmount" type="number" step="0.01" placeholder="Valor (R$)" required class="w-32 text-sm rounded-lg px-3 py-1.5" />
-          <button type="submit" class="text-sm bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg font-medium transition">Lançar</button>
+          <button type="submit" class="text-sm bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg font-medium">Lançar</button>
         </form>
         <div id="vrList" class="divide-y divide-[#1d3b2f] text-sm"></div>
       </div>
@@ -180,7 +151,7 @@
               Começar em:
               <select id="ceStartMonth" class="text-xs rounded-lg px-2 py-1"></select>
             </label>
-            <button type="submit" class="text-sm bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg font-medium transition">Adicionar Compra</button>
+            <button type="submit" class="text-sm bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg font-medium">Adicionar Compra</button>
           </div>
         </form>
       </div>
@@ -222,7 +193,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-sm font-semibold text-emerald-50">Despesas Fixas &amp; Aluguel (<span class="currentMonthLabel"></span>)</h2>
-            <p class="text-xs text-emerald-200/70">Aluguel fixado em R$ 840,00 separado das demais despesas fixas.</p>
+            <p class="text-xs text-emerald-200/70">Aluguel separado das demais despesas fixas.</p>
           </div>
           <span id="fixedTotalBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"></span>
         </div>
@@ -230,7 +201,7 @@
         <form id="fixedForm" class="flex flex-wrap gap-2 pt-3 border-t border-[#234537]">
           <input id="fixedName" type="text" placeholder="Nova despesa fixa (ex: Energia, Academia)" required class="flex-1 min-w-[200px] text-sm rounded-lg px-3 py-1.5" />
           <input id="fixedVal" type="number" step="0.01" placeholder="Valor (R$)" required class="w-32 text-sm rounded-lg px-3 py-1.5" />
-          <button type="submit" class="text-sm bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg font-medium transition">Adicionar</button>
+          <button type="submit" class="text-sm bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-lg font-medium">Adicionar</button>
         </form>
       </div>
     </section>
@@ -243,7 +214,7 @@
             <h2 class="text-sm font-semibold text-emerald-50">Entrada do Imóvel</h2>
             <span id="entradaTotalBadge" class="text-xs font-semibold text-emerald-300"></span>
           </div>
-          <p class="text-xs text-emerald-200/70">Aportes mensais + 13º de Dez/27.</p>
+          <p class="text-xs text-emerald-200/70">Aportes mensais + 13º de Dez/27 (meta sem aperto).</p>
           <div class="w-full h-2.5 rounded-full bg-[#0b1914] overflow-hidden border border-[#234537]">
             <div id="entradaBar" class="h-full bg-emerald-500 transition-all" style="width:0%"></div>
           </div>
@@ -268,14 +239,14 @@
           </label>
         </div>
 
-        <div class="card p-5 flex flex-col justify-between space-y-3">
+        <div class="card p-5 space-y-2 flex flex-col justify-between">
           <div>
             <h2 class="text-sm font-semibold text-emerald-50">Vida Livre (<span class="currentMonthLabel"></span>)</h2>
             <p class="text-xs text-emerald-200/70 mt-1">Calculada automaticamente: Receitas − Despesas − Poupança.</p>
           </div>
-          <div class="bg-[#0d1e18] border border-[#234537] rounded-lg p-3">
-            <p id="vidaLivreCardValue" class="text-2xl font-bold text-amber-300">R$ 0,00</p>
-            <p id="vidaLivreCardDetail" class="text-[11px] text-emerald-200/60 mt-1"></p>
+          <div class="pt-3">
+            <p id="vidaLivreAutoVal" class="text-3xl font-bold text-amber-300">R$ 0,00</p>
+            <p class="text-[11px] text-emerald-200/60 mt-1">Para sorvete, saídas, compras e imprevistos sem culpa.</p>
           </div>
         </div>
       </div>
@@ -305,18 +276,6 @@
     const FGTS_APORTE_2027 = 6800.00;
     const RENDIMENTO_CDI_EST = 1100.00;
 
-    // Non-blocking toast notification
-    function showToast(msg, type = "ok") {
-      const el = document.getElementById("toastBox");
-      el.textContent = msg;
-      el.className = "fixed bottom-4 right-4 z-50 px-4 py-2.5 rounded-lg text-xs font-medium shadow-lg border transition-all " +
-        (type === "err"
-          ? "bg-rose-950/90 text-rose-200 border-rose-500/40"
-          : "bg-emerald-950/90 text-emerald-200 border-emerald-500/40");
-      el.classList.remove("hidden");
-      setTimeout(() => el.classList.add("hidden"), 3000);
-    }
-
     function buildDefaultState() {
       const data = { selectedMonth: "2027-01", cardExpenses: [], months: {} };
       const itau      = [84.71, 84.71, 84.71, 84.71, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -327,7 +286,7 @@
       const salary    = [4737.00, 5463.73, 5463.73, 5463.73, 5463.73, 5463.73, 5463.73, 5463.73, 5463.73, 5463.73, 5463.73, 5463.73];
       const decimo    = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5463.73];
 
-      const entradaPlan = [500, 1200, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 6963.73];
+      const entradaPlan = [500, 1200, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500 + 5463.73];
       const viagemPlan  = [0, 0, 300, 300, 300, 300, 300, 300, 300, 300, 300, 300];
 
       MONTHS.forEach((m, i) => {
@@ -393,19 +352,8 @@
     const getRent = (m) => (m.fixed || []).filter(f => f.isRent).reduce((s, f) => s + (Number(f.amount) || 0), 0);
     const getOtherFixed = (m) => (m.fixed || []).filter(f => !f.isRent).reduce((s, f) => s + (Number(f.amount) || 0), 0);
 
-    function calcVidaLivre(monthKey) {
-      const m = state.months[monthKey];
-      const income = (m.income?.salary || 0) + (m.income?.thirteenth || 0) + (m.income?.extra || 0);
-      const cardsTotal = getCardsBreakdown(monthKey).total;
-      const fixedTotal = getRent(m) + getOtherFixed(m);
-      const savingsTotal = (Number(m.goals?.entrada) || 0) + (Number(m.goals?.viagem) || 0);
-      return income - (cardsTotal + fixedTotal) - savingsTotal;
-    }
-
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       render();
       if (typeof window.salvarNaNuvem === "function") {
         window.salvarNaNuvem(state);
@@ -415,34 +363,25 @@
     window.carregarDadosDaNuvem = function (remote) {
       if (remote && remote.months && remote.months["2027-12"]) {
         state = { ...state, ...remote };
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
         render();
       }
     };
 
-    // Populate month dropdowns
     const monthSelect = document.getElementById("monthSelect");
     const ceStartMonth = document.getElementById("ceStartMonth");
     MONTHS.forEach(m => {
       const o1 = document.createElement("option");
-      o1.value = m;
-      o1.textContent = MONTH_LABELS[m];
+      o1.value = m; o1.textContent = MONTH_LABELS[m];
       monthSelect.appendChild(o1);
 
       const o2 = document.createElement("option");
-      o2.value = m;
-      o2.textContent = MONTH_LABELS[m];
+      o2.value = m; o2.textContent = MONTH_LABELS[m];
       ceStartMonth.appendChild(o2);
     });
 
-    monthSelect.addEventListener("change", (e) => {
-      state.selectedMonth = e.target.value;
-      saveState();
-    });
+    monthSelect.addEventListener("change", (e) => { state.selectedMonth = e.target.value; saveState(); });
 
-    // Tab switching
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -452,7 +391,6 @@
       });
     });
 
-    // VR Expense Form
     document.getElementById("vrForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const desc = document.getElementById("vrDesc").value.trim();
@@ -461,10 +399,8 @@
       state.months[state.selectedMonth].vrLogs.push({ id: Date.now().toString(), desc, amount });
       e.target.reset();
       saveState();
-      showToast("Gasto no VR lançado!");
     });
 
-    // Fixed Expense Form
     document.getElementById("fixedForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const name = document.getElementById("fixedName").value.trim();
@@ -473,10 +409,8 @@
       state.months[state.selectedMonth].fixed.push({ id: Date.now().toString(), name, amount, paid: false, isRent: false });
       e.target.reset();
       saveState();
-      showToast("Despesa fixa adicionada!");
     });
 
-    // Card Expense Form
     document.getElementById("cardExpenseForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const card = document.getElementById("ceCard").value;
@@ -490,10 +424,8 @@
       e.target.reset();
       ceStartMonth.value = state.selectedMonth;
       saveState();
-      showToast("Compra no cartão adicionada!");
     });
 
-    // Goal Inputs (Entrada & Viagem only; Vida Livre is auto-calculated)
     document.getElementById("entradaInput").addEventListener("change", (e) => {
       state.months[state.selectedMonth].goals.entrada = parseFloat(e.target.value) || 0;
       saveState();
@@ -503,18 +435,15 @@
       saveState();
     });
 
-    // Export / Import JSON
     document.getElementById("exportBtn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "painel-financeiro-estrategia-2027.json";
+      a.download = "painel-financeiro-2027.json";
       a.click();
       URL.revokeObjectURL(url);
-      showToast("JSON exportado com sucesso!");
     });
-
     document.getElementById("importInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -522,16 +451,8 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (parsed && parsed.months) {
-            state = parsed;
-            saveState();
-            showToast("Dados importados com sucesso!");
-          } else {
-            showToast("Formato de JSON inválido.", "err");
-          }
-        } catch {
-          showToast("Erro ao ler o arquivo JSON.", "err");
-        }
+          if (parsed && parsed.months) { state = parsed; saveState(); }
+        } catch { alert("Arquivo JSON inválido."); }
       };
       reader.readAsText(file);
     });
@@ -557,9 +478,10 @@
       const otherFixed = getOtherFixed(m);
       const gEnt = Number(m.goals.entrada) || 0;
       const gVia = Number(m.goals.viagem) || 0;
-      const vidaLivre = calcVidaLivre(mKey);
+      const despesasTotal = cards.total + rent + otherFixed;
+      const poupancaTotal = gEnt + gVia;
+      const vidaLivre = totalIncome - despesasTotal - poupancaTotal;
 
-      // KPI Grid (4 cards)
       document.getElementById("kpiGrid").innerHTML = `
         <div class="card p-4">
           <p class="text-xs text-emerald-200/70">Receita Líq. (${MONTH_LABELS[mKey]})</p>
@@ -567,23 +489,22 @@
           <p class="text-[11px] text-emerald-300/70 mt-1">+ VR de ${fmt(m.income.vr)}</p>
         </div>
         <div class="card p-4">
-          <p class="text-xs text-emerald-200/70">Cartões + Aluguel + Fixas</p>
-          <p class="text-xl font-bold text-emerald-50 mt-1">${fmt(cards.total + rent + otherFixed)}</p>
+          <p class="text-xs text-emerald-200/70">Despesas (Cartões + Fixas)</p>
+          <p class="text-xl font-bold text-emerald-50 mt-1">${fmt(despesasTotal)}</p>
           <p class="text-[11px] text-emerald-200/60 mt-1">Cartões: ${fmt(cards.total)}</p>
         </div>
         <div class="card p-4">
-          <p class="text-xs text-emerald-200/70">Guardado no Mês</p>
-          <p class="text-xl font-bold text-emerald-300 mt-1">${fmt(gEnt + gVia)}</p>
+          <p class="text-xs text-emerald-200/70">Poupança no Mês</p>
+          <p class="text-xl font-bold text-emerald-300 mt-1">${fmt(poupancaTotal)}</p>
           <p class="text-[11px] text-sky-300/80 mt-1">Imóvel: ${fmt(gEnt)} · Viagem: ${fmt(gVia)}</p>
         </div>
         <div class="card p-4">
-          <p class="text-xs text-emerald-200/70">Vida Livre (Automática)</p>
+          <p class="text-xs text-emerald-200/70">Vida Livre (Receitas − Desp. − Poup.)</p>
           <p class="text-xl font-bold ${vidaLivre >= 0 ? 'text-amber-300' : 'text-rose-400'} mt-1">${fmt(vidaLivre)}</p>
-          <p class="text-[11px] text-emerald-200/60 mt-1">Receita − Despesas − Poupança</p>
+          <p class="text-[11px] text-emerald-200/60 mt-1">${vidaLivre >= 0 ? 'Livre para lazer e imprevistos' : 'Acima da renda do mês'}</p>
         </div>
       `;
 
-      // Overview Table
       document.getElementById("overviewTableBody").innerHTML = MONTHS.map(k => {
         const row = state.months[k];
         const inc = (row.income?.salary || 0) + (row.income?.thirteenth || 0) + (row.income?.extra || 0);
@@ -591,34 +512,30 @@
         const rFixAll = getRent(row) + getOtherFixed(row);
         const rEnt = Number(row.goals?.entrada) || 0;
         const rVia = Number(row.goals?.viagem) || 0;
-        const vl = calcVidaLivre(k);
+        const rVida = inc - (cb + rFixAll) - (rEnt + rVia);
         return `
-          <tr data-pick-month="${k}" class="cursor-pointer hover:bg-[#163026] transition ${k === mKey ? 'bg-[#1a3a2e] font-semibold' : ''}">
+          <tr data-pick-month="${k}" class="cursor-pointer hover:bg-[#163026] ${k === mKey ? 'bg-[#1a3a2e] font-semibold' : ''}">
             <td class="py-2 pr-3">${MONTH_LABELS[k]}</td>
             <td class="py-2 px-2 text-right">${fmt(inc)}</td>
             <td class="py-2 px-2 text-right">${fmt(cb)}</td>
             <td class="py-2 px-2 text-right">${fmt(rFixAll)}</td>
             <td class="py-2 px-2 text-right text-emerald-300">${fmt(rEnt)}</td>
             <td class="py-2 px-2 text-right text-sky-300">${fmt(rVia)}</td>
-            <td class="py-2 pl-2 text-right ${vl >= 0 ? 'text-amber-300' : 'text-rose-400'}">${fmt(vl)}</td>
+            <td class="py-2 pl-2 text-right ${rVida >= 0 ? 'text-amber-300' : 'text-rose-400'}">${fmt(rVida)}</td>
           </tr>
         `;
       }).join("");
       document.querySelectorAll("[data-pick-month]").forEach(tr => {
-        tr.addEventListener("click", () => {
-          state.selectedMonth = tr.dataset.pickMonth;
-          saveState();
-        });
+        tr.addEventListener("click", () => { state.selectedMonth = tr.dataset.pickMonth; saveState(); });
       });
 
-      // Checklist
       document.getElementById("monthChecklist").innerHTML = [
         { key: "mp", label: "Mercado Pago (dia 04)", val: cards.mp },
         { key: "santander", label: "Santander (dia 08)", val: cards.santander },
         { key: "itau", label: "Itaú (dia 10)", val: cards.itau },
         { key: "ceaPay", label: "C&A Pay (dia 10)", val: cards.ceaPay }
       ].map(item => `
-        <label class="flex items-center justify-between p-2 rounded-lg hover:bg-[#163026] cursor-pointer transition">
+        <label class="flex items-center justify-between p-2 rounded-lg hover:bg-[#163026] cursor-pointer">
           <span class="flex items-center gap-2">
             <input type="checkbox" ${m.paidCards[item.key] ? 'checked' : ''} data-card-chk="${item.key}" class="accent-emerald-500" />
             <span class="${m.paidCards[item.key] ? 'line-through text-emerald-200/40' : ''}">${item.label}</span>
@@ -627,13 +544,9 @@
         </label>
       `).join("");
       document.querySelectorAll("[data-card-chk]").forEach(chk => {
-        chk.addEventListener("change", (e) => {
-          m.paidCards[e.target.dataset.cardChk] = e.target.checked;
-          saveState();
-        });
+        chk.addEventListener("change", (e) => { m.paidCards[e.target.dataset.cardChk] = e.target.checked; saveState(); });
       });
 
-      // Income Inputs
       document.getElementById("incomeInputs").innerHTML = [
         { key: "salary", label: "Salário Líquido" },
         { key: "vr", label: "Vale Refeição (VR)" },
@@ -646,13 +559,9 @@
         </div>
       `).join("");
       document.querySelectorAll("[data-inc]").forEach(inp => {
-        inp.addEventListener("change", (e) => {
-          m.income[e.target.dataset.inc] = parseFloat(e.target.value) || 0;
-          saveState();
-        });
+        inp.addEventListener("change", (e) => { m.income[e.target.dataset.inc] = parseFloat(e.target.value) || 0; saveState(); });
       });
 
-      // VR List
       const vrSpent = m.vrLogs.reduce((s, x) => s + x.amount, 0);
       document.getElementById("vrBalanceBadge").textContent = `Saldo VR: ${fmt((m.income.vr || 0) - vrSpent)}`;
       document.getElementById("vrList").innerHTML = m.vrLogs.length === 0
@@ -667,13 +576,9 @@
           </div>
         `).join("");
       document.querySelectorAll("[data-del-vr]").forEach(b => {
-        b.addEventListener("click", () => {
-          m.vrLogs = m.vrLogs.filter(x => x.id !== b.dataset.delVr);
-          saveState();
-        });
+        b.addEventListener("click", () => { m.vrLogs = m.vrLogs.filter(x => x.id !== b.dataset.delVr); saveState(); });
       });
 
-      // Base Cards Inputs
       const cBase = m.cards;
       document.getElementById("baseCardsInputs").innerHTML = [
         { key: "itau", label: "Itaú (R$)" },
@@ -694,7 +599,6 @@
         });
       });
 
-      // Extra Card Expenses
       const mIdx = MONTHS.indexOf(mKey);
       const activeExp = (state.cardExpenses || []).filter(exp => {
         const s = MONTHS.indexOf(exp.startMonth);
@@ -716,13 +620,9 @@
           `;
         }).join("");
       document.querySelectorAll("[data-del-ce]").forEach(b => {
-        b.addEventListener("click", () => {
-          state.cardExpenses = state.cardExpenses.filter(x => x.id !== b.dataset.delCe);
-          saveState();
-        });
+        b.addEventListener("click", () => { state.cardExpenses = state.cardExpenses.filter(x => x.id !== b.dataset.delCe); saveState(); });
       });
 
-      // Cards Table
       document.getElementById("cardsTableBody").innerHTML = MONTHS.map(k => {
         const b = getCardsBreakdown(k);
         return `
@@ -737,7 +637,6 @@
         `;
       }).join("");
 
-      // Fixed List
       document.getElementById("fixedTotalBadge").textContent = `Total: ${fmt(rent + otherFixed)}`;
       document.getElementById("fixedList").innerHTML = m.fixed.map(item => `
         <div class="py-2.5 flex items-center justify-between gap-2">
@@ -752,20 +651,12 @@
         </div>
       `).join("");
       document.querySelectorAll("[data-fix-chk]").forEach(c => {
-        c.addEventListener("change", (e) => {
-          const t = m.fixed.find(x => x.id === e.target.dataset.fixChk);
-          if (t) t.paid = e.target.checked;
-          saveState();
-        });
+        c.addEventListener("change", (e) => { const t = m.fixed.find(x => x.id === e.target.dataset.fixChk); if (t) t.paid = e.target.checked; saveState(); });
       });
       document.querySelectorAll("[data-del-fix]").forEach(b => {
-        b.addEventListener("click", () => {
-          m.fixed = m.fixed.filter(x => x.id !== b.dataset.delFix);
-          saveState();
-        });
+        b.addEventListener("click", () => { m.fixed = m.fixed.filter(x => x.id !== b.dataset.delFix); saveState(); });
       });
 
-      // Goals & Power Summary
       const entradaSum = MONTHS.reduce((s, k) => s + (Number(state.months[k].goals?.entrada) || 0), 0);
       const viagemSum = MONTHS.reduce((s, k) => s + (Number(state.months[k].goals?.viagem) || 0), 0);
       const powerTotal = entradaSum + RENDIMENTO_CDI_EST + FGTS_ATUAL + FGTS_APORTE_2027;
@@ -774,14 +665,12 @@
       document.getElementById("viagemInput").value = gVia;
       document.getElementById("entradaTotalBadge").textContent = `${fmt(entradaSum)} / R$ 22.163`;
       document.getElementById("viagemTotalBadge").textContent = `${fmt(viagemSum)} / R$ 3.000`;
-      document.getElementById("entradaBar").style.width = `${Math.min(100, (entradaSum / 22163.73) * 100)}%`;
+      document.getElementById("entradaBar").style.width = `${Math.min(100, (entradaSum / 22163) * 100)}%`;
       document.getElementById("viagemBar").style.width = `${Math.min(100, (viagemSum / 3000) * 100)}%`;
 
-      const vlEl = document.getElementById("vidaLivreCardValue");
+      const vlEl = document.getElementById("vidaLivreAutoVal");
       vlEl.textContent = fmt(vidaLivre);
-      vlEl.className = `text-2xl font-bold ${vidaLivre >= 0 ? 'text-amber-300' : 'text-rose-400'}`;
-      document.getElementById("vidaLivreCardDetail").textContent =
-        `${fmt(totalIncome)} − ${fmt(cards.total + rent + otherFixed)} (desp.) − ${fmt(gEnt + gVia)} (poup.)`;
+      vlEl.className = `text-3xl font-bold ${vidaLivre >= 0 ? 'text-amber-300' : 'text-rose-400'}`;
 
       document.getElementById("powerSummary").innerHTML = `
         <div class="bg-[#0d1e18] border border-[#234537] rounded-lg p-3">
@@ -842,7 +731,7 @@
           await signInWithPopup(auth, provider);
         } catch (err) {
           console.error(err);
-          showToast("Não foi possível entrar com Google. Verifique o domínio autorizado no Firebase.", "err");
+          alert("Não foi possível entrar com Google. Verifique se o domínio mascarenhas.github.io está autorizado no Firebase.");
         }
       });
 
