@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Painel Financeiro 2027 — Estratégia Imóvel com Varanda</title>
+  <title>Painel Financeiro 2027 — Vida Real &amp; Entrada</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -55,14 +55,20 @@
   <header class="bg-[#0d1e18] border-b border-[#234537] sticky top-0 z-20">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-emerald-50">Painel Financeiro 2027 — Estratégia Imóvel com Varanda</h1>
-        <p class="text-xs text-emerald-200/70">Fluxo de Caixa, Lazer, Viagem &amp; Poupança para Imóvel com Varanda (Dez/2027)</p>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-emerald-50">Painel Financeiro 2027 — Vida Real &amp; Entrada</h1>
+        <p class="text-xs text-emerald-200/70">Fluxo de Caixa, Viagem &amp; Poupança · Vida Livre calculada automaticamente</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <span id="syncStatus" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
           <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-          Local / Pronto p/ Firebase
+          Conectando...
         </span>
+        <button id="btnGoogleLogin" type="button" class="hidden text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition">
+          Entrar com Google
+        </button>
+        <button id="btnGoogleLogout" type="button" class="hidden text-xs font-medium px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
+          Sair
+        </button>
         <select id="monthSelect" class="text-xs sm:text-sm rounded-lg px-2.5 py-1.5 font-medium"></select>
         <button id="exportBtn" type="button" class="text-xs bg-[#163026] hover:bg-[#1e3f32] border border-[#2b5443] text-emerald-100 px-3 py-1.5 rounded-lg font-medium transition">Exportar JSON</button>
         <label class="text-xs bg-[#163026] hover:bg-[#1e3f32] border border-[#2b5443] text-emerald-100 px-3 py-1.5 rounded-lg font-medium cursor-pointer transition">
@@ -91,7 +97,7 @@
       <div class="card p-5">
         <div class="mb-4">
           <h2 class="text-sm font-semibold text-emerald-50">Projeção Equilibrada Jan–Dez 2027 (Sem Aperto)</h2>
-          <p class="text-xs text-emerald-200/70">Clique em qualquer mês para selecioná-lo · O Saldo Extra já desconta Fixas, Cartões, Entrada Imóvel, Viagem e Vida Livre.</p>
+          <p class="text-xs text-emerald-200/70">Clique em qualquer mês para selecioná-lo · Vida Livre = Receitas Líquidas − (Cartões + Aluguel + Fixas) − (Entrada Imóvel + Viagem).</p>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs sm:text-sm text-left border-collapse">
@@ -103,8 +109,7 @@
                 <th class="py-2 px-2 font-medium text-right">Aluguel+Fixas</th>
                 <th class="py-2 px-2 font-medium text-right">Entrada Imóvel</th>
                 <th class="py-2 px-2 font-medium text-right">Viagem</th>
-                <th class="py-2 px-2 font-medium text-right">Vida Livre</th>
-                <th class="py-2 pl-2 font-medium text-right">Saldo Extra</th>
+                <th class="py-2 pl-2 font-medium text-right">Vida Livre</th>
               </tr>
             </thead>
             <tbody id="overviewTableBody" class="divide-y divide-[#1d3b2f]"></tbody>
@@ -118,11 +123,11 @@
           <div id="monthChecklist" class="space-y-2 text-sm"></div>
         </div>
         <div class="card p-5">
-          <h3 class="text-sm font-semibold text-emerald-50 mb-2">Por que esse plano funciona?</h3>
+          <h3 class="text-sm font-semibold text-emerald-50 mb-2">Como funciona a Vida Livre automática</h3>
           <ul class="text-xs sm:text-sm text-emerald-100/80 space-y-2.5 leading-relaxed">
-            <li>• <strong class="text-emerald-300">Vida Livre garantida:</strong> Você reserva <strong>R$ 1.200/mês</strong> (Mar–Dez) para sorvete, saídas, compras e imprevistos — além do VR de R$ 800.</li>
-            <li>• <strong class="text-sky-300">Viagem Interestadual paga:</strong> Separando <strong>R$ 300/mês</strong> (Mar–Dez), você acumula <strong>R$ 3.000</strong> carimbados para viajar sem mexer na entrada.</li>
-            <li>• <strong class="text-amber-300">Poder real em Dez/2027:</strong> Somando poupança + 13º + rendimento + FGTS, você chega perto de <strong>R$ 41k–R$ 46k</strong> para mirar imóveis <strong>com varanda (R$ 310k–R$ 340k)</strong>.</li>
+            <li>• <strong class="text-amber-300">Cálculo real:</strong> Toda vez que você lança uma compra no cartão, altera o salário ou muda a poupança, a <strong>Vida Livre</strong> se ajusta na hora.</li>
+            <li>• <strong class="text-sky-300">Viagem Interestadual:</strong> Separando <strong>R$ 300/mês</strong> (Mar–Dez), você fecha o ano com <strong>R$ 3.000</strong> carimbados para viajar sem mexer na entrada.</li>
+            <li>• <strong class="text-emerald-300">Poder real em Dez/2027:</strong> Somando poupança + 13º + rendimento CDI + FGTS, você acompanha seu poder total de entrada na aba de metas.</li>
           </ul>
         </div>
       </div>
@@ -217,7 +222,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-sm font-semibold text-emerald-50">Despesas Fixas &amp; Aluguel (<span class="currentMonthLabel"></span>)</h2>
-            <p class="text-xs text-emerald-200/70">Aluguel separado das demais despesas fixas.</p>
+            <p class="text-xs text-emerald-200/70">Aluguel fixado em R$ 840,00 separado das demais despesas fixas.</p>
           </div>
           <span id="fixedTotalBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"></span>
         </div>
@@ -238,7 +243,7 @@
             <h2 class="text-sm font-semibold text-emerald-50">Entrada do Imóvel</h2>
             <span id="entradaTotalBadge" class="text-xs font-semibold text-emerald-300"></span>
           </div>
-          <p class="text-xs text-emerald-200/70">Aportes mensais + 13º de Dez/27 (meta sem aperto).</p>
+          <p class="text-xs text-emerald-200/70">Aportes mensais + 13º de Dez/27.</p>
           <div class="w-full h-2.5 rounded-full bg-[#0b1914] overflow-hidden border border-[#234537]">
             <div id="entradaBar" class="h-full bg-emerald-500 transition-all" style="width:0%"></div>
           </div>
@@ -263,16 +268,15 @@
           </label>
         </div>
 
-        <div class="card p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-emerald-50">Vida Livre / Lazer</h2>
-            <span id="lazerMonthBadge" class="text-xs font-semibold text-amber-300"></span>
+        <div class="card p-5 flex flex-col justify-between space-y-3">
+          <div>
+            <h2 class="text-sm font-semibold text-emerald-50">Vida Livre (<span class="currentMonthLabel"></span>)</h2>
+            <p class="text-xs text-emerald-200/70 mt-1">Calculada automaticamente: Receitas − Despesas − Poupança.</p>
           </div>
-          <p class="text-xs text-emerald-200/70">Sorvete, saídas, compras e imprevistos sem culpa.</p>
-          <label class="block text-xs text-emerald-200/80 pt-2">
-            Verba de <span class="currentMonthLabel"></span> (R$):
-            <input id="lazerInput" type="number" step="0.01" class="mt-1 w-full text-sm rounded-lg px-3 py-1.5" />
-          </label>
+          <div class="bg-[#0d1e18] border border-[#234537] rounded-lg p-3">
+            <p id="vidaLivreCardValue" class="text-2xl font-bold text-amber-300">R$ 0,00</p>
+            <p id="vidaLivreCardDetail" class="text-[11px] text-emerald-200/60 mt-1"></p>
+          </div>
         </div>
       </div>
 
@@ -288,7 +292,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "painel_financeiro_estrategia_2027_v5";
+    const STORAGE_KEY = "painel_financeiro_estrategia_2027_v6";
     const MONTHS = ["2027-01","2027-02","2027-03","2027-04","2027-05","2027-06","2027-07","2027-08","2027-09","2027-10","2027-11","2027-12"];
     const MONTH_LABELS = {
       "2027-01":"Jan/27","2027-02":"Fev/27","2027-03":"Mar/27",
@@ -325,7 +329,6 @@
 
       const entradaPlan = [500, 1200, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 6963.73];
       const viagemPlan  = [0, 0, 300, 300, 300, 300, 300, 300, 300, 300, 300, 300];
-      const lazerPlan   = [724, 1013, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200, 1200];
 
       MONTHS.forEach((m, i) => {
         data.months[m] = {
@@ -342,7 +345,7 @@
             { id: "youtube", name: "YouTube Premium", amount: 19.90, paid: false },
             { id: "prime", name: "Amazon Prime", amount: 19.90, paid: false }
           ],
-          goals: { entrada: entradaPlan[i], viagem: viagemPlan[i], lazer: lazerPlan[i] },
+          goals: { entrada: entradaPlan[i], viagem: viagemPlan[i] },
           paidCards: { itau: false, mp: false, santander: false, ceaPay: false }
         };
       });
@@ -390,12 +393,34 @@
     const getRent = (m) => (m.fixed || []).filter(f => f.isRent).reduce((s, f) => s + (Number(f.amount) || 0), 0);
     const getOtherFixed = (m) => (m.fixed || []).filter(f => !f.isRent).reduce((s, f) => s + (Number(f.amount) || 0), 0);
 
+    function calcVidaLivre(monthKey) {
+      const m = state.months[monthKey];
+      const income = (m.income?.salary || 0) + (m.income?.thirteenth || 0) + (m.income?.extra || 0);
+      const cardsTotal = getCardsBreakdown(monthKey).total;
+      const fixedTotal = getRent(m) + getOtherFixed(m);
+      const savingsTotal = (Number(m.goals?.entrada) || 0) + (Number(m.goals?.viagem) || 0);
+      return income - (cardsTotal + fixedTotal) - savingsTotal;
+    }
+
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
       render();
+      if (typeof window.salvarNaNuvem === "function") {
+        window.salvarNaNuvem(state);
+      }
     }
+
+    window.carregarDadosDaNuvem = function (remote) {
+      if (remote && remote.months && remote.months["2027-12"]) {
+        state = { ...state, ...remote };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        render();
+      }
+    };
 
     // Populate month dropdowns
     const monthSelect = document.getElementById("monthSelect");
@@ -468,17 +493,13 @@
       showToast("Compra no cartão adicionada!");
     });
 
-    // Goal Inputs
+    // Goal Inputs (Entrada & Viagem only; Vida Livre is auto-calculated)
     document.getElementById("entradaInput").addEventListener("change", (e) => {
       state.months[state.selectedMonth].goals.entrada = parseFloat(e.target.value) || 0;
       saveState();
     });
     document.getElementById("viagemInput").addEventListener("change", (e) => {
       state.months[state.selectedMonth].goals.viagem = parseFloat(e.target.value) || 0;
-      saveState();
-    });
-    document.getElementById("lazerInput").addEventListener("change", (e) => {
-      state.months[state.selectedMonth].goals.lazer = parseFloat(e.target.value) || 0;
       saveState();
     });
 
@@ -520,7 +541,7 @@
       state.selectedMonth = mKey;
       const m = state.months[mKey];
       if (!m.paidCards) m.paidCards = { itau: false, mp: false, santander: false, ceaPay: false };
-      if (!m.goals) m.goals = { entrada: 0, viagem: 0, lazer: 0 };
+      if (!m.goals) m.goals = { entrada: 0, viagem: 0 };
       if (!m.vrLogs) m.vrLogs = [];
       if (!m.fixed) m.fixed = [];
       if (!m.income) m.income = { salary: 0, vr: 800, thirteenth: 0, extra: 0 };
@@ -536,10 +557,9 @@
       const otherFixed = getOtherFixed(m);
       const gEnt = Number(m.goals.entrada) || 0;
       const gVia = Number(m.goals.viagem) || 0;
-      const gLaz = Number(m.goals.lazer) || 0;
-      const freeCash = totalIncome - (cards.total + rent + otherFixed + gEnt + gVia + gLaz);
+      const vidaLivre = calcVidaLivre(mKey);
 
-      // KPI Grid
+      // KPI Grid (4 cards)
       document.getElementById("kpiGrid").innerHTML = `
         <div class="card p-4">
           <p class="text-xs text-emerald-200/70">Receita Líq. (${MONTH_LABELS[mKey]})</p>
@@ -557,9 +577,9 @@
           <p class="text-[11px] text-sky-300/80 mt-1">Imóvel: ${fmt(gEnt)} · Viagem: ${fmt(gVia)}</p>
         </div>
         <div class="card p-4">
-          <p class="text-xs text-emerald-200/70">Vida Livre + Saldo Extra</p>
-          <p class="text-xl font-bold ${freeCash >= 0 ? 'text-amber-300' : 'text-rose-400'} mt-1">${fmt(gLaz + freeCash)}</p>
-          <p class="text-[11px] text-emerald-200/60 mt-1">Saldo extra: ${fmt(freeCash)}</p>
+          <p class="text-xs text-emerald-200/70">Vida Livre (Automática)</p>
+          <p class="text-xl font-bold ${vidaLivre >= 0 ? 'text-amber-300' : 'text-rose-400'} mt-1">${fmt(vidaLivre)}</p>
+          <p class="text-[11px] text-emerald-200/60 mt-1">Receita − Despesas − Poupança</p>
         </div>
       `;
 
@@ -571,8 +591,7 @@
         const rFixAll = getRent(row) + getOtherFixed(row);
         const rEnt = Number(row.goals?.entrada) || 0;
         const rVia = Number(row.goals?.viagem) || 0;
-        const rLaz = Number(row.goals?.lazer) || 0;
-        const sobra = inc - (cb + rFixAll + rEnt + rVia + rLaz);
+        const vl = calcVidaLivre(k);
         return `
           <tr data-pick-month="${k}" class="cursor-pointer hover:bg-[#163026] transition ${k === mKey ? 'bg-[#1a3a2e] font-semibold' : ''}">
             <td class="py-2 pr-3">${MONTH_LABELS[k]}</td>
@@ -581,8 +600,7 @@
             <td class="py-2 px-2 text-right">${fmt(rFixAll)}</td>
             <td class="py-2 px-2 text-right text-emerald-300">${fmt(rEnt)}</td>
             <td class="py-2 px-2 text-right text-sky-300">${fmt(rVia)}</td>
-            <td class="py-2 px-2 text-right text-amber-300">${fmt(rLaz)}</td>
-            <td class="py-2 pl-2 text-right ${sobra >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmt(sobra)}</td>
+            <td class="py-2 pl-2 text-right ${vl >= 0 ? 'text-amber-300' : 'text-rose-400'}">${fmt(vl)}</td>
           </tr>
         `;
       }).join("");
@@ -747,19 +765,23 @@
         });
       });
 
-      // Goals & Property Simulation
+      // Goals & Power Summary
       const entradaSum = MONTHS.reduce((s, k) => s + (Number(state.months[k].goals?.entrada) || 0), 0);
       const viagemSum = MONTHS.reduce((s, k) => s + (Number(state.months[k].goals?.viagem) || 0), 0);
       const powerTotal = entradaSum + RENDIMENTO_CDI_EST + FGTS_ATUAL + FGTS_APORTE_2027;
 
       document.getElementById("entradaInput").value = gEnt;
       document.getElementById("viagemInput").value = gVia;
-      document.getElementById("lazerInput").value = gLaz;
       document.getElementById("entradaTotalBadge").textContent = `${fmt(entradaSum)} / R$ 22.163`;
       document.getElementById("viagemTotalBadge").textContent = `${fmt(viagemSum)} / R$ 3.000`;
-      document.getElementById("lazerMonthBadge").textContent = `${fmt(gLaz)} livres`;
       document.getElementById("entradaBar").style.width = `${Math.min(100, (entradaSum / 22163.73) * 100)}%`;
       document.getElementById("viagemBar").style.width = `${Math.min(100, (viagemSum / 3000) * 100)}%`;
+
+      const vlEl = document.getElementById("vidaLivreCardValue");
+      vlEl.textContent = fmt(vidaLivre);
+      vlEl.className = `text-2xl font-bold ${vidaLivre >= 0 ? 'text-amber-300' : 'text-rose-400'}`;
+      document.getElementById("vidaLivreCardDetail").textContent =
+        `${fmt(totalIncome)} − ${fmt(cards.total + rent + otherFixed)} (desp.) − ${fmt(gEnt + gVia)} (poup.)`;
 
       document.getElementById("powerSummary").innerHTML = `
         <div class="bg-[#0d1e18] border border-[#234537] rounded-lg p-3">
@@ -778,6 +800,99 @@
     }
 
     render();
+  </script>
+
+  <!-- Firebase Auth (Google) + Firestore -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCRlYrIFvFy5Wj02CwE7oCn09Z0z008MUM",
+      authDomain: "rfb-2027-estudos.firebaseapp.com",
+      projectId: "rfb-2027-estudos",
+      storageBucket: "rfb-2027-estudos.firebasestorage.app",
+      messagingSenderId: "737353427426",
+      appId: "1:737353427426:web:fde26f345ebd11a408f1bb",
+      measurementId: "G-WKYGND7J2X"
+    };
+
+    const syncEl = document.getElementById("syncStatus");
+    const loginBtn = document.getElementById("btnGoogleLogin");
+    const logoutBtn = document.getElementById("btnGoogleLogout");
+
+    const setBadge = (txt, cls) => {
+      syncEl.className = `inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full border transition ${cls}`;
+      syncEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-current"></span>${txt}`;
+    };
+
+    try {
+      const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const appId = "pge-ba-2027-calculista";
+
+      let unsub = null;
+      let isApplyingRemote = false;
+
+      loginBtn.addEventListener("click", async () => {
+        try {
+          const provider = new GoogleAuthProvider();
+          await signInWithPopup(auth, provider);
+        } catch (err) {
+          console.error(err);
+          showToast("Não foi possível entrar com Google. Verifique o domínio autorizado no Firebase.", "err");
+        }
+      });
+
+      logoutBtn.addEventListener("click", async () => {
+        await signOut(auth);
+      });
+
+      onAuthStateChanged(auth, (user) => {
+        if (unsub) { unsub(); unsub = null; }
+
+        if (!user) {
+          window.salvarNaNuvem = null;
+          loginBtn.classList.remove("hidden");
+          logoutBtn.classList.add("hidden");
+          setBadge("Faça login para sincronizar", "bg-amber-500/15 text-amber-300 border-amber-500/30");
+          return;
+        }
+
+        loginBtn.classList.add("hidden");
+        logoutBtn.classList.remove("hidden");
+        const docRef = doc(db, "artifacts", appId, "users", user.uid, "financeiro_2027", "monarcas");
+
+        window.salvarNaNuvem = async (dados) => {
+          if (isApplyingRemote || !auth.currentUser) return;
+          try {
+            setBadge("Salvando...", "bg-sky-500/15 text-sky-300 border-sky-500/30");
+            await setDoc(docRef, { ...dados, atualizadoEm: new Date().toISOString() }, { merge: true });
+            setBadge("Sincronizado", "bg-emerald-500/15 text-emerald-300 border-emerald-500/30");
+          } catch (err) {
+            console.error(err);
+            setBadge("Erro ao sincronizar", "bg-rose-500/15 text-rose-300 border-rose-500/30");
+          }
+        };
+
+        unsub = onSnapshot(docRef, (snap) => {
+          if (snap.exists() && typeof window.carregarDadosDaNuvem === "function") {
+            isApplyingRemote = true;
+            window.carregarDadosDaNuvem(snap.data());
+            isApplyingRemote = false;
+          }
+          setBadge("Sincronizado", "bg-emerald-500/15 text-emerald-300 border-emerald-500/30");
+        }, (err) => {
+          console.error(err);
+          setBadge("Offline / Local", "bg-rose-500/15 text-rose-300 border-rose-500/30");
+        });
+      });
+    } catch (e) {
+      console.error(e);
+      setBadge("Offline / Local", "bg-rose-500/15 text-rose-300 border-rose-500/30");
+    }
   </script>
 </body>
 </html>
