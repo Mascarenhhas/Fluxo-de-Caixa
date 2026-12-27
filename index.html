@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Painel Financeiro 2027 — Vida Real &amp; Entrada</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0d1e18" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -781,6 +785,17 @@
     } catch (e) {
       console.error(e);
       setBadge("Offline / Local", "bg-rose-500/15 text-rose-300 border-rose-500/30");
+    }
+  </script>
+
+  <!-- Registro do PWA (Service Worker) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('PWA registrado com sucesso'))
+          .catch((err) => console.error('Erro ao registrar PWA:', err));
+      });
     }
   </script>
 </body>
